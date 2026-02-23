@@ -22,6 +22,7 @@ const avatarColors = [
 ];
 
 function getAvatarColor(agentId: string): { skin: string; cloth: string } {
+  if (!agentId) return avatarColors[0];
   let hash = 0;
   for (let i = 0; i < agentId.length; i++) {
     hash = ((hash << 5) - hash) + agentId.charCodeAt(i);
@@ -33,6 +34,7 @@ function getAvatarColor(agentId: string): { skin: string; cloth: string } {
 
 // Generate different hairstyles/accessories based on ID
 function getAvatarFeatures(agentId: string) {
+  if (!agentId) return { hairType: 0, collarType: 0, hasGlasses: false };
   let hash = 0;
   for (let i = 0; i < agentId.length; i++) {
     hash = ((hash << 5) - hash) + agentId.charCodeAt(i);

@@ -18,13 +18,15 @@ class CommunicationService {
     try {
       const dbMessages = await dbGetMessages(1000);
       if (dbMessages?.length > 0) {
-        this.messages = dbMessages.map((row: any) => ({
-          id: row.id.toString(),
-          from: row.sender_id,
-          to: row.receiver_id,
-          content: row.content,
-          timestamp: new Date(row.created_at).getTime()
-        }));
+        this.messages = dbMessages
+          .filter((row: any) => row.sender_id && row.content)
+          .map((row: any) => ({
+            id: row.id.toString(),
+            from: row.sender_id,
+            to: row.receiver_id || null,
+            content: row.content,
+            timestamp: new Date(row.created_at).getTime()
+          }));
         if (this.messages.length > 0) {
           this.lastTimestamp = Math.max(...this.messages.map(m => m.timestamp));
         }

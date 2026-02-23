@@ -20,7 +20,9 @@ export function ConversationPanel({ messages = [] }: ConversationPanelProps) {
   }, [t]);
 
   const sorted = useMemo(
-    () => [...(messages || [])].sort((a, b) => b.timestamp - a.timestamp),
+    () => [...(messages || [])]
+      .filter((msg) => msg && msg.from && msg.content != null)
+      .sort((a, b) => b.timestamp - a.timestamp),
     [messages]
   );
 
