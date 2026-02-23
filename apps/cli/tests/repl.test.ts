@@ -1,5 +1,5 @@
 import { describe, it, expect, mock, beforeEach, spyOn } from 'bun:test';
-import { solveWorkPow, startRepl, handleLine } from '../src/repl';
+import { solveWorkPow, handleLine } from '../src/repl';
 import crypto from 'crypto';
 
 function createMockTrpc() {
@@ -154,12 +154,5 @@ describe('handleLine', () => {
     const result = await handleLine('move nowhere', trpc, 'a1', 'Bot');
     expect(result.action).toBe('executed');
     expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('bad move'));
-  });
-});
-
-describe('startRepl', () => {
-  it('is a function that accepts trpc, agentId, agentName', () => {
-    expect(typeof startRepl).toBe('function');
-    expect(startRepl.length).toBe(3);
   });
 });

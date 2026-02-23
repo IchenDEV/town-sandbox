@@ -5,7 +5,6 @@ import {
   t,
   tf,
   getAvailableLanguages,
-  getTranslations,
 } from '../../src/utils/i18n';
 
 describe('i18n', () => {
@@ -78,11 +77,4 @@ describe('i18n', () => {
     });
   });
 
-  describe('getTranslations', () => {
-    test('returns an object', () => {
-      delete process.env.DEFAULT_LANGUAGE;
-      const translations = getTranslations();
-      expect(typeof translations).toBe('object');
-    });
-  });
 });

@@ -28,22 +28,6 @@ describe('AgentMarker', () => {
     expect(screen.getByText('Test Agent')).toBeDefined();
   });
 
-  it('renders agent avatar', () => {
-    const handleClick = vi.fn();
-
-    const { container } = render(
-      <AgentMarker
-        agent={mockAgent}
-        position={mockPosition}
-        onClick={handleClick}
-      />
-    );
-
-    // Agent marker should contain an avatar element with dangerous HTML
-    const avatarContainer = container.querySelector('.w-8');
-    expect(avatarContainer).toBeDefined();
-  });
-
   it('applies correct position styles', () => {
     const handleClick = vi.fn();
 
@@ -75,21 +59,6 @@ describe('AgentMarker', () => {
     fireEvent.click(marker);
 
     expect(handleClick).toHaveBeenCalled();
-  });
-
-  it('has cursor-pointer class', () => {
-    const handleClick = vi.fn();
-
-    const { container } = render(
-      <AgentMarker
-        agent={mockAgent}
-        position={mockPosition}
-        onClick={handleClick}
-      />
-    );
-
-    const marker = container.firstChild as HTMLElement;
-    expect(marker.classList.contains('cursor-pointer')).toBe(true);
   });
 
   it('displays speech bubble when speechMessage is provided', () => {

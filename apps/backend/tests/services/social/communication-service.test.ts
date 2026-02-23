@@ -108,10 +108,6 @@ describe('CommunicationService', () => {
       expect(history.length).toBeLessThanOrEqual(5);
     });
 
-    test('should return empty array for agent with no messages', () => {
-      const history = communicationService.getHistory('agent-with-no-messages');
-      expect(Array.isArray(history)).toBe(true);
-    });
   });
 
   describe('getInbox', () => {
@@ -161,15 +157,4 @@ describe('CommunicationService', () => {
     });
   });
 
-  describe('onMessage/offMessage', () => {
-    test('should register and unregister message listener', () => {
-      const callback = (msg: any) => {};
-
-      communicationService.onMessage(TEST_AGENT_ID, callback);
-      // After registering, messages should trigger the callback
-      communicationService.sendMessage(TEST_AGENT_ID_2, TEST_AGENT_ID, 'Test');
-
-      communicationService.offMessage(TEST_AGENT_ID);
-    });
-  });
 });

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useRegister } from '../../../src/components/register/register-hooks';
 
-vi.mock('../../src/services/api', () => ({
+vi.mock('../../../src/services/api', () => ({
   register: vi.fn(),
   createAgent: vi.fn(),
 }));

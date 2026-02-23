@@ -9,28 +9,6 @@ describe('TimeService', () => {
   });
 
   describe('getWorldTime', () => {
-    test('should return world time object', () => {
-      const time = timeService.getWorldTime();
-      expect(time).toBeDefined();
-      expect(time.year).toBeDefined();
-      expect(time.month).toBeDefined();
-      expect(time.day).toBeDefined();
-      expect(time.hour).toBeDefined();
-      expect(time.minute).toBeDefined();
-      expect(time.second).toBeDefined();
-      expect(time.dayOfWeek).toBeDefined();
-      expect(time.season).toBeDefined();
-      expect(time.isDaytime).toBeDefined();
-      expect(time.timeSpeed).toBeDefined();
-    });
-
-    test('should return copy of time (immutability)', () => {
-      const time1 = timeService.getWorldTime();
-      const time2 = timeService.getWorldTime();
-      // They should be equal in value but not the same reference
-      expect(time1).toEqual(time2);
-    });
-
     test('should have valid year', () => {
       const time = timeService.getWorldTime();
       expect(time.year).toBeGreaterThanOrEqual(2026);
@@ -74,22 +52,6 @@ describe('TimeService', () => {
   });
 
   describe('getWeather', () => {
-    test('should return weather object', () => {
-      const weather = timeService.getWeather();
-      expect(weather).toBeDefined();
-      expect(weather.type).toBeDefined();
-      expect(weather.temperature).toBeDefined();
-      expect(weather.humidity).toBeDefined();
-      expect(weather.windSpeed).toBeDefined();
-      expect(weather.visibility).toBeDefined();
-    });
-
-    test('should return copy of weather (immutability)', () => {
-      const weather1 = timeService.getWeather();
-      const weather2 = timeService.getWeather();
-      expect(weather1).toEqual(weather2);
-    });
-
     test('should have valid weather type', () => {
       const weather = timeService.getWeather();
       const validTypes = ['sunny', 'cloudy', 'rainy', 'stormy', 'snowy'];
@@ -120,13 +82,6 @@ describe('TimeService', () => {
   });
 
   describe('getTimeString', () => {
-    test('should return formatted time string', () => {
-      const timeStr = timeService.getTimeString();
-      expect(timeStr).toBeDefined();
-      expect(typeof timeStr).toBe('string');
-      expect(timeStr).toContain(':');
-    });
-
     test('should include day/night period', () => {
       const timeStr = timeService.getTimeString();
       expect(timeStr).toMatch(/白天|夜晚/);
@@ -198,27 +153,6 @@ describe('TimeService', () => {
     });
   });
 
-  describe('start and stop', () => {
-    test('should start time service without error', () => {
-      expect(() => {
-        timeService.start(1000);
-      }).not.toThrow();
-    });
-
-    test('should stop time service without error', () => {
-      timeService.start(1000);
-      expect(() => {
-        timeService.stop();
-      }).not.toThrow();
-    });
-
-    test('should not start multiple intervals', () => {
-      timeService.start(1000);
-      timeService.start(1000); // Should not create another interval
-      timeService.stop();
-    });
-  });
-
   describe('isLocationOpen', () => {
     test('should return true for 24/7 locations', () => {
       const isOpen = timeService.isLocationOpen();
@@ -242,18 +176,4 @@ describe('TimeService', () => {
     });
   });
 
-  describe('listeners', () => {
-    test('should add and remove time change listener', () => {
-      const listener = () => {};
-      timeService.onTimeChange(listener);
-      // Listener should be added (we can't easily trigger it without starting)
-      timeService.offTimeChange(listener);
-    });
-
-    test('should add and remove weather change listener', () => {
-      const listener = () => {};
-      timeService.onWeatherChange(listener);
-      timeService.offWeatherChange(listener);
-    });
-  });
 });

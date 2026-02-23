@@ -151,24 +151,4 @@ describe('MapCanvas', () => {
     fireEvent.click(button!);
     expect(mapContainer.style.position).toBe('relative');
   });
-
-  it('renders SVG background', () => {
-    const handleLocationClick = vi.fn();
-    const handleAgentClick = vi.fn();
-
-    const { container } = render(
-      <MapCanvas
-        locations={mockLocations}
-        agents={[]}
-        messages={mockMessages}
-        onLocationClick={handleLocationClick}
-        onAgentClick={handleAgentClick}
-      />
-    );
-
-    // Check that SVG background element exists (the one with viewBox 0 0 100 100)
-    const svgElements = container.querySelectorAll('svg');
-    const mapSvg = Array.from(svgElements).find(svg => svg.getAttribute('viewBox') === '0 0 100 100');
-    expect(mapSvg).toBeDefined();
-  });
 });

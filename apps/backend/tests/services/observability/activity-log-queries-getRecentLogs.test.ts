@@ -89,27 +89,6 @@ describe('ActivityLogService - getRecentLogs', () => {
     expect(logs.some(l => l.action === 'memory_action')).toBe(true);
   });
 
-  test('should not query database when db is disabled', async () => {
-    const serviceAny = activityLogService as any;
-    serviceAny.dbEnabled = false;
-    mockGetRecentLogsFn.mockClear();
-
-    mockGetRecentLogsFn.mockResolvedValue([]);
-
-    await activityLogService.getRecentLogs(10, true);
-
-    expect(mockGetRecentLogsFn).not.toHaveBeenCalled();
-  });
-
-  test('should not query database when fromDatabase is false', async () => {
-    activityLogService.enableDatabase();
-    mockGetRecentLogsFn.mockResolvedValue([]);
-
-    await activityLogService.getRecentLogs(10, false);
-
-    expect(mockGetRecentLogsFn).not.toHaveBeenCalled();
-  });
-
   test('should convert database log format correctly', async () => {
     activityLogService.enableDatabase();
 

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { LoginModal } from '../../../src/components/login-modal/login-modal';
 
-vi.mock('../../src/services/api', () => ({
+vi.mock('../../../src/services/api', () => ({
   login: vi.fn(),
   createAgent: vi.fn(),
 }));

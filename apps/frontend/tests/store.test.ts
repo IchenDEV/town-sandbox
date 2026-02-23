@@ -39,28 +39,17 @@ describe('useWorldStore', () => {
   });
 
   describe('initial state', () => {
-    it('should have empty arrays for collections', () => {
+    it('should have correct initial state', () => {
       const state = useWorldStore.getState();
       expect(state.locations).toEqual([]);
       expect(state.stocks).toEqual([]);
       expect(state.agents).toEqual([]);
       expect(state.allAgents).toEqual([]);
       expect(state.activityLogs).toEqual([]);
-    });
-
-    it('should have null for worldTime and weather', () => {
-      const state = useWorldStore.getState();
+      expect(state.messages).toEqual([]);
       expect(state.worldTime).toBeNull();
       expect(state.weather).toBeNull();
-    });
-
-    it('should have loading as true initially', () => {
-      const state = useWorldStore.getState();
       expect(state.loading).toBe(true);
-    });
-
-    it('should have null error initially', () => {
-      const state = useWorldStore.getState();
       expect(state.error).toBeNull();
     });
   });

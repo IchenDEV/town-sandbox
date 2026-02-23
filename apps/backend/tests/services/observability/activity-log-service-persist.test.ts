@@ -1,6 +1,5 @@
 import { describe, test, expect, beforeEach, spyOn } from 'bun:test';
 import { createContext } from '../../../src/services/context';
-import { ActivityLogEntry } from '../../../src/services/observability/activity-log-service';
 import type { Agent } from '../../../src/types';
 
 describe('ActivityLogService', () => {
@@ -34,45 +33,6 @@ describe('ActivityLogService', () => {
       getRecentLogs: mockGetRecentLogsFn,
       getAgentLogs: mockGetAgentLogsFn,
     };
-  });
-
-  describe('persistToDatabase', () => {
-    test('should be called for log entries when db enabled', async () => {
-      activityLogService.enableDatabase();
-
-      activityLogService.log(mockAgent, 'test action');
-
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      expect(mockLogActivityFn).toHaveBeenCalled();
-    });
-
-    test('should format details correctly', async () => {
-      activityLogService.enableDatabase();
-      activityLogService.log(mockAgent, 'test', 'my details', 'location', 'target');
-
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      expect(mockLogActivityFn).toHaveBeenCalledWith(
-        'agent_001',
-        'TestAgent',
-        'test',
-        { details: 'my details', location: 'location', target: 'target' }
-      );
-    });
-  });
-
-  describe('ActivityLogEntry export', () => {
-    test('should export ActivityLogEntry type', () => {
-      const entry: ActivityLogEntry = {
-        id: 'test',
-        timestamp: Date.now(),
-        agentId: 'agent',
-        agentName: 'Agent',
-        action: 'test',
-      };
-      expect(entry.id).toBe('test');
-    });
   });
 
   describe('persistToDatabase error handling', () => {

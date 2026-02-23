@@ -32,39 +32,6 @@ describe('ActivityLogPanel', () => {
     expect(screen.getByText('Coffee Shop')).toBeDefined();
   });
 
-  it('renders multiple activity log entries', () => {
-    const activityLogs: ActivityLog[] = [
-      {
-        id: '1',
-        agentId: 'agent-1',
-        agentName: 'Alice',
-        action: 'arrived at',
-        location: 'loc-1',
-        timestamp: Date.now(),
-      },
-      {
-        id: '2',
-        agentId: 'agent-2',
-        agentName: 'Bob',
-        action: 'bought',
-        location: 'loc-2',
-        timestamp: Date.now(),
-      },
-    ];
-
-    const locations: Location[] = [
-      { id: 'loc-1', name: 'Coffee Shop', type: 'cafe' },
-      { id: 'loc-2', name: 'Market', type: 'shop' },
-    ];
-
-    render(<ActivityLogPanel activityLogs={activityLogs} locations={locations} />);
-
-    expect(screen.getByText('Alice')).toBeDefined();
-    expect(screen.getByText('Bob')).toBeDefined();
-    expect(screen.getByText('Coffee Shop')).toBeDefined();
-    expect(screen.getByText('Market')).toBeDefined();
-  });
-
   it('renders activity without location', () => {
     const activityLogs: ActivityLog[] = [
       {

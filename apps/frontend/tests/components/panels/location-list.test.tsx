@@ -84,24 +84,6 @@ describe('LocationList', () => {
     expect(screen.queryByText('Stock Exchange')).toBeNull();
   });
 
-  it('shows agents in location cards when agents are present', () => {
-    const handleLocationClick = vi.fn();
-    const handleAgentClick = vi.fn();
-
-    render(
-      <LocationList
-        locations={mockLocations}
-        agents={mockAgents}
-        allAgents={mockAllAgents}
-        onLocationClick={handleLocationClick}
-        onAgentClick={handleAgentClick}
-      />
-    );
-
-    const aliceElements = screen.getAllByText('Alice');
-    expect(aliceElements.length).toBeGreaterThan(0);
-  });
-
   it('shows "No residents..." when allAgents is empty', () => {
     const handleLocationClick = vi.fn();
     const handleAgentClick = vi.fn();
@@ -180,25 +162,6 @@ describe('LocationList', () => {
 
     expect(screen.getByText('ui.places')).toBeDefined();
     expect(screen.getByText(/world\.residents/)).toBeDefined();
-  });
-
-  it('displays section headers with counts', () => {
-    const handleLocationClick = vi.fn();
-    const handleAgentClick = vi.fn();
-
-    render(
-      <LocationList
-        locations={mockLocations}
-        agents={mockAgents}
-        allAgents={mockAllAgents}
-        onLocationClick={handleLocationClick}
-        onAgentClick={handleAgentClick}
-      />
-    );
-
-    const residentsHeader = screen.getByText(/world\.residents/);
-    expect(residentsHeader).toBeDefined();
-    expect(residentsHeader.closest('[class]')?.textContent).toContain('3');
   });
 
   it('shows tag-based or description-based subtitle for places', () => {

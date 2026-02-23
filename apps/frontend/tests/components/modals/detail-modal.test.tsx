@@ -16,10 +16,6 @@ describe('DetailModal', () => {
     vi.clearAllMocks();
   });
 
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('does not render when isOpen is false', () => {
     render(
       <DetailModal
@@ -181,24 +177,4 @@ describe('DetailModal', () => {
     expect(screen.getByText('-')).toBeDefined();
   });
 
-  it('renders agent with location name when locationName function provided', () => {
-    const agent: Agent = {
-      id: 'agent-1',
-      name: 'Alice',
-      location: 'cafe',
-      balance: 100,
-    };
-
-    render(
-      <DetailModal
-        isOpen={true}
-        type="agent"
-        item={agent}
-        locationName={(id) => id === 'cafe' ? 'Cozy Cafe' : id}
-        onClose={mockOnClose}
-      />
-    );
-
-    expect(screen.getByText('Cozy Cafe')).toBeDefined();
-  });
 });

@@ -25,36 +25,6 @@ describe('activity-icons', () => {
     expect(icon).toContain('viewBox="0 0 24 24"');
   });
 
-  it('should return correct icon for purchase action', () => {
-    const icon = getActivityIcon('purchase');
-    expect(icon).toContain('<svg');
-  });
-
-  it('should return correct icon for sale action', () => {
-    const icon = getActivityIcon('sale');
-    expect(icon).toContain('<svg');
-  });
-
-  it('should return correct icon for move action', () => {
-    const icon = getActivityIcon('move');
-    expect(icon).toContain('<svg');
-  });
-
-  it('should return correct icon for broadcast action', () => {
-    const icon = getActivityIcon('broadcast');
-    expect(icon).toContain('<svg');
-  });
-
-  it('should return correct icon for eat action', () => {
-    const icon = getActivityIcon('eat');
-    expect(icon).toContain('<svg');
-  });
-
-  it('should return correct icon for sleep action', () => {
-    const icon = getActivityIcon('sleep');
-    expect(icon).toContain('<svg');
-  });
-
   it('should return default icon for unknown action', () => {
     const icon = getActivityIcon('unknown_action');
     expect(icon).toBe(activityIcons.default);

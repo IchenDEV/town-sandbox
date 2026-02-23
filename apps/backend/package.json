@@ -10,7 +10,7 @@
     "build": "rm -rf dist && tsc",
     "start": "bun run dist/index.js",
     "dev": "bun run --watch src/index.ts",
-    "test": "bun test tests/services/",
+    "test": "bun test tests/",
     "test:clean": "docker exec town-sandbox-db psql -U postgres -d town_sandbox -c \"TRUNCATE messages, social_relations, friend_requests, agent_inventory, agent_quests, agent_stocks, agent_investments, agent_properties, activity_logs CASCADE; DELETE FROM agents WHERE id LIKE 'test-%';\" && bun test",
     "test:coverage": "bun test --coverage",
     "test:services": "bun test tests/services/",

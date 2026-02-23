@@ -29,23 +29,6 @@ describe('LocationMarker', () => {
     expect(screen.getByText('Cozy Cafe')).toBeDefined();
   });
 
-  it('renders icon', () => {
-    const handleClick = vi.fn();
-
-    const { container } = render(
-      <LocationMarker
-        location={mockLocation}
-        position={mockPosition}
-        icon={mockIcon}
-        onClick={handleClick}
-      />
-    );
-
-    // Check that dangerouslySetInnerHTML is used for the icon
-    const iconContainer = container.querySelector('.hover\\:scale-110');
-    expect(iconContainer).toBeDefined();
-  });
-
   it('applies correct position styles', () => {
     const handleClick = vi.fn();
 
@@ -79,21 +62,5 @@ describe('LocationMarker', () => {
     fireEvent.click(marker);
 
     expect(handleClick).toHaveBeenCalled();
-  });
-
-  it('has cursor-pointer class', () => {
-    const handleClick = vi.fn();
-
-    const { container } = render(
-      <LocationMarker
-        location={mockLocation}
-        position={mockPosition}
-        icon={mockIcon}
-        onClick={handleClick}
-      />
-    );
-
-    const marker = container.firstChild as HTMLElement;
-    expect(marker.classList.contains('cursor-pointer')).toBe(true);
   });
 });

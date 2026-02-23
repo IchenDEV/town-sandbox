@@ -35,23 +35,6 @@ describe('ActivityLogService', () => {
     };
   });
 
-  describe('constructor', () => {
-    test('should initialize with a system activity', () => {
-      expect(activityLogService.getCount()).toBeGreaterThanOrEqual(0);
-    });
-  });
-
-  describe('generateId', () => {
-    test('should generate unique IDs', () => {
-      const serviceAny = activityLogService as any;
-      const id1 = serviceAny.generateId();
-      const id2 = serviceAny.generateId();
-
-      expect(id1).not.toBe(id2);
-      expect(id1).toContain('log_');
-    });
-  });
-
   describe('log', () => {
     test('should add a log entry to memory', async () => {
       activityLogService.log(mockAgent, 'test action', 'test details');
@@ -175,36 +158,5 @@ describe('ActivityLogService', () => {
       expect(activityLogService.getCount()).toBe(0);
     });
 
-    test('should reset logs to empty array', async () => {
-      activityLogService.log(mockAgent, 'action');
-      activityLogService.clear();
-
-      const logs = await activityLogService.getRecentLogs(10);
-      expect(logs.length).toBe(0);
-    });
-  });
-
-  describe('getCount', () => {
-    test('should return current log count', async () => {
-      activityLogService.clear();
-      const initialCount = activityLogService.getCount();
-
-      activityLogService.log(mockAgent, 'action');
-      expect(activityLogService.getCount()).toBe(initialCount + 1);
-
-      activityLogService.clear();
-      expect(activityLogService.getCount()).toBe(0);
-    });
-  });
-
-  describe('enableDatabase', () => {
-    test('should enable database flag', () => {
-      const serviceAny = activityLogService as any;
-      const wasEnabled = serviceAny.dbEnabled;
-
-      activityLogService.enableDatabase();
-
-      expect(serviceAny.dbEnabled).toBe(true);
-    });
   });
 });

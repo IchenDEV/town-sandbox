@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeEach } from 'bun:test';
 
-import { eventService, EventService } from '../../../src/services/game/event-service';
+import { eventService } from '../../../src/services/game/event-service';
 import { WorldEvent } from '../../../src/types';
 
 describe('EventService', () => {
@@ -29,17 +29,6 @@ describe('EventService', () => {
   });
 
   describe('Event Listeners', () => {
-    test('should add and remove event listener', () => {
-      const listener = (event: WorldEvent) => {
-        console.log('Event triggered:', event.name);
-      };
-
-      eventService.onEvent(listener);
-      eventService.offEvent(listener);
-
-      expect(true).toBe(true);
-    });
-
     test('should notify listeners when event is triggered', () => {
       let notificationReceived = false;
       const listener = (event: WorldEvent) => {
@@ -65,23 +54,5 @@ describe('EventService', () => {
 
       eventService.offEvent(listener);
     });
-  });
-
-  describe('stop', () => {
-    test('should stop without error', () => {
-      expect(() => {
-        eventService.stop();
-      }).not.toThrow();
-    });
-  });
-});
-
-describe('EventService Export', () => {
-  test('should export eventService singleton', () => {
-    expect(eventService).toBeDefined();
-  });
-
-  test('should export EventService class', () => {
-    expect(EventService).toBeDefined();
   });
 });

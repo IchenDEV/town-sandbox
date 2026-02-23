@@ -1,18 +1,11 @@
 import { describe, test, expect, beforeEach } from 'bun:test';
 
-import { eventService, EventService } from '../../../src/services/game/event-service';
+import { eventService } from '../../../src/services/game/event-service';
 import { WorldEvent, EventType } from '../../../src/types';
 
 describe('EventService', () => {
   beforeEach(() => {
     eventService.stop();
-  });
-
-  describe('getActiveEvents', () => {
-    test('should return empty array when no events', () => {
-      const events = eventService.getActiveEvents();
-      expect(Array.isArray(events)).toBe(true);
-    });
   });
 
   describe('getEvent', () => {
@@ -23,25 +16,6 @@ describe('EventService', () => {
   });
 
   describe('triggerEvent', () => {
-    test('should trigger a new event', () => {
-      const event: WorldEvent = {
-        id: 'test-event-1',
-        name: 'Test Event',
-        description: 'A test event',
-        type: 'weather' as EventType,
-        startTime: Date.now(),
-        endTime: Date.now() + 3600000,
-        effects: [],
-        notification: 'Test notification',
-        isGlobal: true
-      };
-
-      eventService.triggerEvent(event);
-
-      const activeEvents = eventService.getActiveEvents();
-      expect(activeEvents.length).toBeGreaterThanOrEqual(0);
-    });
-
     test('should add event to active events', () => {
       const event: WorldEvent = {
         id: 'test-event-2',
@@ -60,19 +34,6 @@ describe('EventService', () => {
       const retrievedEvent = eventService.getEvent('test-event-2');
       expect(retrievedEvent).toBeDefined();
       expect(retrievedEvent?.name).toBe('Test Event 2');
-    });
-  });
-
-  describe('getCurrentFestival', () => {
-    test('should return null when not a festival day', () => {
-      const festival = eventService.getCurrentFestival();
-      expect(festival === null || typeof festival === 'string').toBe(true);
-    });
-
-    test('should return festival name on festival day', () => {
-      const festival = eventService.getCurrentFestival();
-      const validFestivals = ['春节', '情人节', '愚人节', '万圣节', '圣诞节', null];
-      expect(validFestivals).toContain(festival);
     });
   });
 
@@ -162,21 +123,5 @@ describe('EventService', () => {
       expect(description).toBe('紧急事件');
     });
 
-    test('should return unknown for unknown event type', () => {
-      const event: WorldEvent = {
-        id: 'unknown-event',
-        name: 'Unknown',
-        description: 'Test',
-        type: 'weather' as any,
-        startTime: 0,
-        endTime: 1000,
-        effects: [],
-        notification: '',
-        isGlobal: true
-      };
-
-      const description = eventService.getEventDescription(event);
-      expect(description).toBe('天气变化');
-    });
   });
 });

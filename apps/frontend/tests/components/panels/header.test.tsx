@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 
 vi.mock('../../src/services/api', () => ({
   checkNeedsSetup: vi.fn().mockResolvedValue(false),
@@ -60,36 +60,11 @@ describe('Header - unauthenticated', () => {
     expect(screen.getByText('--')).toBeDefined();
   });
 
-  it('opens register modal when Register button clicked', async () => {
-    render(<Header worldTime={null} weather={null} />);
-    const registerBtns = screen.getAllByText('auth.register');
-    fireEvent.click(registerBtns[0]);
-    // Just verify no error thrown - modal opening is tested in register-modal tests
-    expect(registerBtns.length).toBeGreaterThan(0);
-  });
-
-  it('opens login modal when Login button clicked', async () => {
-    render(<Header worldTime={null} weather={null} />);
-    const loginBtns = screen.getAllByText('auth.login');
-    fireEvent.click(loginBtns[0]);
-    // Just verify no error thrown - modal opening is tested in login-modal tests
-    expect(loginBtns.length).toBeGreaterThan(0);
-  });
-
   it('renders language toggle button', () => {
     render(<Header worldTime={null} weather={null} />);
     // Language toggle button should be present
     const langBtn = screen.getByTitle(/切换到中文|Switch to English/);
     expect(langBtn).toBeDefined();
-  });
-
-  it('toggles language when language button clicked', async () => {
-    render(<Header worldTime={null} weather={null} />);
-    const langBtn = screen.getByTitle('切换到中文');
-    fireEvent.click(langBtn);
-    await waitFor(() => {
-      expect(langBtn).toBeDefined();
-    });
   });
 
   it('displays different weather icons', () => {

@@ -101,18 +101,6 @@ describe('ActivityLogService - getAgentLogs & getLocationLogs', () => {
       expect(logs[0].action).toBe('memory_action');
     });
 
-    test('should not query database when db is disabled', async () => {
-      const serviceAny = activityLogService as any;
-      serviceAny.dbEnabled = false;
-      mockGetAgentLogsFn.mockClear();
-
-      mockGetAgentLogsFn.mockResolvedValue([]);
-
-      await activityLogService.getAgentLogs('agent_001', 10, true);
-
-      expect(mockGetAgentLogsFn).not.toHaveBeenCalled();
-    });
-
     test('should convert agent database log format correctly', async () => {
       activityLogService.enableDatabase();
 

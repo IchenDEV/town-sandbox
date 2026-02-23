@@ -1,47 +1,51 @@
-import { describe, test, expect, beforeEach, afterEach } from 'bun:test';
-import * as fs from 'fs';
-import * as path from 'path';
+import { describe, test, expect, beforeEach } from 'bun:test';
+import { EconomyService, type AgentModelFunctions } from '../../../src/services/game/economy-service';
+import type { Agent } from '../../../src/types';
 
-import { createContext } from '../../../src/services/context';
+function createAgentStore(): { store: Map<string, Agent>; model: AgentModelFunctions } {
+  const store = new Map<string, Agent>();
+  const model: AgentModelFunctions = {
+    loadAgent: async (id) => {
+      const agent = store.get(id);
+      return agent ? { ...agent } : null;
+    },
+    saveAgent: async (agent) => {
+      store.set(agent.id, { ...agent });
+    },
+    getOrCreateAgent: async (id, name) => {
+      const existing = store.get(id);
+      if (existing) return { ...existing };
+      const agent: Agent = {
+        id, name, balance: 100, location: 'town_square',
+        inventory: { items: {} }, quests: {}, createdAt: Date.now(),
+      };
+      store.set(id, agent);
+      return agent;
+    },
+  };
+  return { store, model };
+}
 
 const TEST_AGENT_ID = 'economy-test-agent';
-const TEST_AGENT_FILE = path.join(__dirname, '..', '..', '..', 'data', 'agents', `${TEST_AGENT_ID}.json`);
 const TEST_AGENT_ID_2 = 'economy-test-agent-2';
-const TEST_AGENT_FILE_2 = path.join(__dirname, '..', '..', '..', 'data', 'agents', `${TEST_AGENT_ID_2}.json`);
-
-const createTestAgent = (id: string, filePath: string, balance: number = 1000) => {
-  const agent = {
-    id,
-    name: 'Economy Test Agent',
-    balance,
-    location: 'town_square',
-    inventory: { items: {} },
-    quests: {},
-    stocks: undefined,
-    createdAt: Date.now()
-  };
-  fs.writeFileSync(filePath, JSON.stringify(agent, null, 2));
-};
 
 describe('EconomyService', () => {
-  let economyService: ReturnType<typeof createContext>['economyService'];
+  let economyService: EconomyService;
+  let agentStore: Map<string, Agent>;
 
   beforeEach(() => {
-    // Create fresh service instance for each test
-    const context = createContext();
-    economyService = context.economyService;
+    const { store, model } = createAgentStore();
+    agentStore = store;
+    economyService = new EconomyService(model);
 
-    createTestAgent(TEST_AGENT_ID, TEST_AGENT_FILE, 1000);
-    createTestAgent(TEST_AGENT_ID_2, TEST_AGENT_FILE_2, 1000);
-  });
-
-  afterEach(() => {
-    if (fs.existsSync(TEST_AGENT_FILE)) {
-      fs.unlinkSync(TEST_AGENT_FILE);
-    }
-    if (fs.existsSync(TEST_AGENT_FILE_2)) {
-      fs.unlinkSync(TEST_AGENT_FILE_2);
-    }
+    agentStore.set(TEST_AGENT_ID, {
+      id: TEST_AGENT_ID, name: 'Economy Test Agent', balance: 1000,
+      location: 'town_square', inventory: { items: {} }, quests: {}, createdAt: Date.now(),
+    });
+    agentStore.set(TEST_AGENT_ID_2, {
+      id: TEST_AGENT_ID_2, name: 'Economy Test Agent 2', balance: 1000,
+      location: 'town_square', inventory: { items: {} }, quests: {}, createdAt: Date.now(),
+    });
   });
 
   describe('getBalance', () => {
@@ -94,10 +98,8 @@ describe('EconomyService', () => {
   describe('transfer', () => {
     test('should transfer money between agents', async () => {
       await economyService.transfer(TEST_AGENT_ID, TEST_AGENT_ID_2, 200);
-
       const fromBalance = await economyService.getBalance(TEST_AGENT_ID);
       const toBalance = await economyService.getBalance(TEST_AGENT_ID_2);
-
       expect(fromBalance).toBe(800);
       expect(toBalance).toBe(1200);
     });
@@ -127,12 +129,12 @@ describe('EconomyService', () => {
   describe('work', () => {
     test('should add work earnings to balance', async () => {
       const newBalance = await economyService.work(TEST_AGENT_ID, 5);
-      expect(newBalance).toBe(1050); // 1000 + 5 * 10
+      expect(newBalance).toBe(1050);
     });
 
     test('should default to 1 hour', async () => {
       const newBalance = await economyService.work(TEST_AGENT_ID);
-      expect(newBalance).toBe(1010); // 1000 + 1 * 10
+      expect(newBalance).toBe(1010);
     });
 
     test('should throw error for non-existent agent', async () => {
@@ -151,6 +153,12 @@ describe('EconomyService', () => {
     test('should return existing agent', async () => {
       const agent = await economyService.ensureAgent(TEST_AGENT_ID, 'Test Agent');
       expect(agent.id).toBe(TEST_AGENT_ID);
+    });
+
+    test('should create new agent if not exists', async () => {
+      const agent = await economyService.ensureAgent('new-agent', 'New Agent');
+      expect(agent.id).toBe('new-agent');
+      expect(agent.name).toBe('New Agent');
     });
   });
 });

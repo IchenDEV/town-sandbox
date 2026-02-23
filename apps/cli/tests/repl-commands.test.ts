@@ -64,10 +64,6 @@ describe('COMMANDS', () => {
       await COMMANDS.look(trpc, 'a1');
       expect(trpc.agentActions.getLocation.query).toHaveBeenCalledTimes(1);
     });
-    it('location delegates to getLocation', async () => {
-      await COMMANDS.location(trpc, 'a1');
-      expect(trpc.agentActions.getLocation.query).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('me', () => {
