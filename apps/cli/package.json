@@ -1,0 +1,29 @@
+{
+  "name": "@town-sandbox/cli",
+  "version": "1.0.0",
+  "description": "CLI tool for connecting AI Agents to Town Sandbox",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "town-cli": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "start": "bun run src/index.ts",
+    "dev": "bun run --watch src/index.ts",
+    "clean": "rm -rf dist",
+    "test": "bun test",
+    "test:coverage": "bun test --coverage"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@town-sandbox/api-types": "workspace:*",
+    "@town-sandbox/backend": "workspace:*",
+    "@trpc/client": "^11.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "bun-types": "^1.0.0",
+    "typescript": "^5.3.3"
+  }
+}

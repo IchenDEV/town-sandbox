@@ -1,0 +1,12 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <rect x="14" y="26" width="36" height="30" fill="none" stroke="currentColor" stroke-width="2"/>
+    <!-- Slanted roof typical of 50s diners -->
+    <path d="M10 26 L20 12 L54 12 L54 26 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+    <!-- Large sign shape -->
+    <ellipse cx="32" cy="18" rx="8" ry="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <!-- Wide windows -->
+    <rect x="18" y="34" width="28" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="27" y1="34" x2="27" y2="44" stroke="currentColor" stroke-width="1"/>
+    <line x1="37" y1="34" x2="37" y2="44" stroke="currentColor" stroke-width="1"/>
+    <line x1="6" y1="56" x2="58" y2="56" stroke="currentColor" stroke-width="2"/>
+  </svg>

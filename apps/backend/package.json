@@ -1,0 +1,52 @@
+{
+  "name": "@town-sandbox/backend",
+  "version": "1.0.0",
+  "description": "Town Sandbox Backend - HTTP/tRPC server and game logic",
+  "private": true,
+  "exports": {
+    "./trpc": "./src/trpc/index.ts"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "start": "bun run dist/index.js",
+    "dev": "bun run --watch src/index.ts",
+    "test": "bun test tests/services/",
+    "test:clean": "docker exec town-sandbox-db psql -U postgres -d town_sandbox -c \"TRUNCATE messages, social_relations, friend_requests, agent_inventory, agent_quests, agent_stocks, agent_investments, agent_properties, activity_logs CASCADE; DELETE FROM agents WHERE id LIKE 'test-%';\" && bun test",
+    "test:coverage": "bun test --coverage",
+    "test:services": "bun test tests/services/",
+    "clean": "rm -rf dist",
+    "rebuild": "bun run clean && bun run build"
+  },
+  "keywords": [
+    "sandbox",
+    "game",
+    "trpc",
+    "multi-agent",
+    "simulation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@hono/node-server": "^1.19.9",
+    "@hono/trpc-server": "^0.4.2",
+    "@town-sandbox/api-types": "workspace:*",
+    "@trpc/server": "^11.10.0",
+    "bcryptjs": "^2.4.3",
+    "drizzle-kit": "^0.31.9",
+    "drizzle-orm": "^0.45.1",
+    "hono": "^4.12.0",
+    "pg": "^8.11.3",
+    "postgres": "^3.4.8",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20.11.0",
+    "@types/pg": "^8.10.9",
+    "bun-types": "^1.0.0",
+    "typescript": "^5.3.3"
+  },
+  "trustedDependencies": [
+    "bcryptjs"
+  ]
+}

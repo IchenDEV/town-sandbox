@@ -1,0 +1,25 @@
+export { DatabaseService, databaseService, db, pool, initializeDatabase, runInTransaction } from './database-service';
+export type { DatabaseConfig } from './database-service';
+export { getUserCount, createUser, updateUserPassword, getUserByEmail, getUserById } from './user-queries';
+export { createInviteCode, validateInviteCode, useInviteCode, getInviteCodes, deleteInviteCode, createApiKey, getApiKey, getApiKeysByUser, deactivateApiKey, deleteApiKey } from './admin-queries';
+export { createAgent, getAgent, getAllAgents, getAgentByName, getAgentsByUser, updateAgent, deleteAgent } from './agent-queries';
+export { getAgentInventory, updateAgentInventory, setAgentInventoryItem, getAgentQuests, updateAgentQuest, completeAgentQuest } from './agent-data-queries';
+export { getAgentStocks, updateAgentStock, getAgentInvestments, updateAgentInvestment, getAgentProperties, addAgentProperty, removeAgentProperty } from './finance-queries';
+export { getSocialRelations, addSocialRelation, removeSocialRelation, saveMessage, getAllMessages, getMessages, getConversation, sendFriendRequest, getFriendRequests, acceptFriendRequest, rejectFriendRequest } from './social-queries';
+export { logActivity, getRecentLogs, getAgentLogs } from './activity-queries';
+
+export type GetAgentStocksFn = typeof import('./finance-queries').getAgentStocks;
+export type UpdateAgentStockFn = (agentId: string, stockId: string, shares: number, averagePrice: number) => Promise<void>;
+export type GetAgentInvestmentsFn = typeof import('./finance-queries').getAgentInvestments;
+export type UpdateAgentInvestmentFn = (agentId: string, investmentId: string, amount: number, purchasePrice: number) => Promise<void>;
+export type GetAgentPropertiesFn = typeof import('./finance-queries').getAgentProperties;
+export type AddAgentPropertyFn = (agentId: string, propertyId: string) => Promise<void>;
+export type RemoveAgentPropertyFn = (agentId: string, propertyId: string) => Promise<void>;
+export type SendFriendRequestFn = (fromAgentId: string, toAgentId: string) => Promise<void>;
+export type GetFriendRequestsFn = typeof import('./social-queries').getFriendRequests;
+export type AcceptFriendRequestFn = (requestId: number) => Promise<void>;
+export type AddSocialRelationFn = (agentId: string, targetAgentId: string, relationType: string) => Promise<void>;
+export type RemoveSocialRelationFn = (agentId: string, targetAgentId: string, relationType: string) => Promise<void>;
+export type LogActivityFn = (agentId: string, agentName: string, action: string, details: object) => Promise<void>;
+export type GetRecentLogsFn = typeof import('./activity-queries').getRecentLogs;
+export type GetAgentLogsFn = typeof import('./activity-queries').getAgentLogs;

@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: town3-db
+    environment:
+      POSTGRES_DB: town_sandbox
+      POSTGRES_USER: postgres
+      # IMPORTANT: Set POSTGRES_PASSWORD environment variable in production!
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./apps/backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: town3-app
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/town_sandbox
+      # IMPORTANT: Set JWT_SECRET environment variable in production!
+      JWT_SECRET: ${JWT_SECRET:-town-sandbox-dev-secret}
+      CORS_ORIGINS: http://localhost:3000
+      WEB_PORT: 3000
+      TIME_SPEED: 1000
+      LOG_LEVEL: info
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

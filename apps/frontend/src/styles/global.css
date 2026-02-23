@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Custom theme configuration */
+@theme {
+  /* Warm sepia/old newspaper color palette */
+  --color-bg-primary: #F5EFE0;
+  --color-bg-secondary: #FFFEF8;
+  --color-bg-tertiary: #EBE4D3;
+  --color-text-primary: #2C1810;
+  --color-text-secondary: #5A4030;
+  --color-text-muted: #7A6050;
+  --color-accent: #8B4513;
+  --color-accent-gold: #B8860B;
+  --color-accent-green: #4A7A4A;
+  --color-accent-red: #A04040;
+  --color-border: #D4C8B8;
+  --color-border-strong: #2C1810;
+}
+
+/* Map colors - Vintage newspaper style */
+:root {
+  --color-map-water: #9AA5B0;
+  --color-map-grass: #C8C0B0;
+  --color-map-forest: #8A8078;
+  --color-map-mountain: #7A7068;
+  --color-map-sand: #D8D0C4;
+  --color-map-bg: #F0E8D8;
+  --color-map-road: #C8B8A0;
+  --color-map-border: #4A4038;
+}
+
+/* Base styles */
+html, body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Custom utilities */
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 2px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+}
