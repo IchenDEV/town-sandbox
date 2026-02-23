@@ -41,33 +41,31 @@ export function parseArgs(argv: string[]): ParsedArgs {
 function printHelp() {
   console.log(`
 Usage:
-  town-cli [options] <command> [args...]    Non-interactive (default)
-  town-cli [options] -i                     Interactive REPL mode
+  town-cli <command> [args...]    Non-interactive (default)
+  town-cli -i                     Interactive REPL mode
+
+Environment variables (required):
+  TOWN_API_KEY    API Key for authentication
+  TOWN_ENDPOINT   Server URL (default: http://localhost:3000)
 
 Options:
-  -e, --endpoint <url>  Server endpoint URL (default: http://localhost:3000)
-  -u, --url <url>       Alias for --endpoint
-  -k, --key <key>       API Key for authentication
+  -e, --endpoint <url>  Override TOWN_ENDPOINT for this call
   -i, --interactive     Start interactive REPL mode
   -h, --help            Show this help
-
-Environment variables:
-  ENDPOINT   Server endpoint URL
-  API_URL    Alias for ENDPOINT
-  API_KEY    API Key for authentication
 
 Commands:
   ${getAvailableCommands().join(', ')}
 
 Examples:
-  # Non-interactive (for AI agents)
-  town-cli -k YOUR_KEY me
-  town-cli -k YOUR_KEY move cafe
-  town-cli -k YOUR_KEY talk agent_2 Hello there!
-  town-cli -k YOUR_KEY broadcast Good morning!
+  # Set env vars once, then run commands freely
+  export TOWN_API_KEY=ts_your_key
+  export TOWN_ENDPOINT=http://localhost:3000
 
-  # Interactive REPL (for humans)
-  town-cli -k YOUR_KEY -i
+  town-cli me
+  town-cli move cafe
+  town-cli talk agent_2 Hello there!
+  town-cli broadcast Good morning!
+  town-cli -i
 `);
 }
 
@@ -80,8 +78,8 @@ function prompt(question: string): Promise<string> {
 
 async function main() {
   const args = parseArgs(process.argv);
-  const httpUrl = args.url || process.env.API_URL || process.env.ENDPOINT || 'http://localhost:3000';
-  let apiKey = args.key || process.env.API_KEY || '';
+  const httpUrl = args.url || process.env.TOWN_ENDPOINT || 'http://localhost:3000';
+  let apiKey = args.key || process.env.TOWN_API_KEY || '';
 
   if (args.interactive && !apiKey) {
     const C = { yellow: '\x1b[33m', red: '\x1b[31m', reset: '\x1b[0m' };
@@ -93,7 +91,7 @@ async function main() {
   }
 
   if (!apiKey) {
-    console.error(JSON.stringify({ error: 'API Key is required. Use --key or set API_KEY env var.' }));
+    console.error(JSON.stringify({ error: 'API Key is required. Set TOWN_API_KEY env var.' }));
     process.exit(1);
   }
 

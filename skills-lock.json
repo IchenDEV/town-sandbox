@@ -1,6 +1,10 @@
 {
   "version": 1,
   "skills": {
+    "town-sandbox-cli": {
+      "source": "skills/town-sandbox-cli",
+      "sourceType": "local"
+    },
     "vercel-composition-patterns": {
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",
