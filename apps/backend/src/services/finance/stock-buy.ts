@@ -4,6 +4,8 @@ import { runInTransaction } from '../database';
 import { parseNumber, assertPositiveInt, calculateBuyPriceImpact } from './stock-helpers';
 import type { StockMutationContext } from './stock-mutation-context';
 
+const STOCK_TRANSACTION_TAX_RATE = 0.01; // 股票交易税 1%
+
 export async function buyStock(
   ctx: StockMutationContext,
   agentId: string,
@@ -26,7 +28,12 @@ export async function buyStock(
 
     const stock = stockRows[0];
     const entryPrice = parseNumber(stock.price, 'stock price');
-    const totalCost = entryPrice * quantity;
+
+    // 计算含税成本
+    const subtotal = entryPrice * quantity;
+    const tax = Math.floor(subtotal * STOCK_TRANSACTION_TAX_RATE);
+    const totalCost = subtotal + tax;
+
     if (!Number.isFinite(totalCost) || totalCost <= 0) {
       throw new Error('Invalid order cost');
     }
@@ -45,6 +52,7 @@ export async function buyStock(
       throw new Error('Insufficient funds');
     }
 
+    // 扣除余额（含税）
     await tx`UPDATE agents SET balance = ${balance - totalCost}, updated_at = NOW() WHERE id = ${agentId}`;
 
     const holdingRows = await tx`
@@ -91,7 +99,7 @@ export async function buyStock(
 
     ctx.appendHistory(stockId, nextPrice);
 
-    logger.info(`Agent ${agentId} bought ${quantity} shares of ${stockId} at ${entryPrice}, price now ${nextPrice}`);
+    logger.info(`Agent ${agentId} bought ${quantity} shares of ${stockId} at ${entryPrice}, price now ${nextPrice} (tax: ${tax})`);
     return {
       stockId,
       quantity: newShares,

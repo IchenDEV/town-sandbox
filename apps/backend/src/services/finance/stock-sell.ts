@@ -3,6 +3,8 @@ import { runInTransaction } from '../database';
 import { parseNumber, assertPositiveInt, calculateSellPriceImpact } from './stock-helpers';
 import type { StockMutationContext } from './stock-mutation-context';
 
+const STOCK_TRANSACTION_TAX_RATE = 0.01; // 股票交易税 1%
+
 export async function sellStock(
   ctx: StockMutationContext,
   agentId: string,
@@ -48,11 +50,14 @@ export async function sellStock(
     }
 
     const averageCost = parseNumber(holdingRows[0].average_price, 'average_price');
-    const saleValue = salePrice * quantity;
+    const subtotal = salePrice * quantity;
+    const tax = Math.floor(subtotal * STOCK_TRANSACTION_TAX_RATE);
+    const saleValue = subtotal - tax; // 卖出获得 = 售价 - 税
     const costBasis = averageCost * quantity;
     const profit = saleValue - costBasis;
 
     const balance = parseNumber(agentRows[0].balance, 'balance');
+    // 卖出获得（含税后）
     await tx`UPDATE agents SET balance = ${balance + saleValue}, updated_at = NOW() WHERE id = ${agentId}`;
 
     const remaining = shares - quantity;
@@ -82,7 +87,7 @@ export async function sellStock(
 
     ctx.appendHistory(stockId, nextPrice);
 
-    logger.info(`Agent ${agentId} sold ${quantity} shares of ${stockId} at ${salePrice}, price now ${nextPrice}, profit: ${profit}`);
+    logger.info(`Agent ${agentId} sold ${quantity} shares of ${stockId} at ${salePrice}, price now ${nextPrice}, profit: ${profit} (tax: ${tax})`);
     return profit;
   });
 }
