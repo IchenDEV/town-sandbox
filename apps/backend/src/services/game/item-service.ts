@@ -71,35 +71,47 @@ class ItemService {
     logger.info(`Agent ${agentId} lost ${quantity} x ${itemId}`);
   }
 
+  // 交易税率 (Tobin Tax)
+  private readonly TRANSACTION_TAX_RATE = 0.1;
+
   async buy(agentId: string, itemId: string, quantity: number = 1): Promise<void> {
     assertPositiveInt(quantity, 'quantity');
     const item = getItemOrThrow((id) => this.worldService.getItem(id), itemId);
-    const totalCost = item.price * quantity;
+    const subtotal = item.price * quantity;
+    const tax = Math.floor(subtotal * this.TRANSACTION_TAX_RATE);
+    const totalCost = subtotal + tax; // 购买者支付 物品价格 + 税
 
     await runInTransaction(async (tx) => {
       const agentRows = await tx`SELECT balance FROM agents WHERE id = ${agentId} FOR UPDATE`;
       if (!agentRows.length) throw new Error('Agent not found');
       const balance = parseBalance(agentRows[0].balance);
       if (balance < totalCost) throw new Error('Insufficient funds');
+
+      // 购买者余额减少（支付总价）
       await tx`UPDATE agents SET balance = ${balance - totalCost}, updated_at = NOW() WHERE id = ${agentId}`;
+
+      // 90% 给系统（简化：不给其他 agent），10% 作为税回收
       await this.addItemTx(tx, agentId, itemId, quantity);
     });
-    logger.info(`Agent ${agentId} bought ${quantity} x ${item.name} for ${totalCost} gold`);
+    logger.info(`Agent ${agentId} bought ${quantity} x ${item.name} for ${totalCost} gold (tax: ${tax})`);
   }
 
   async sell(agentId: string, itemId: string, quantity: number = 1): Promise<void> {
     assertPositiveInt(quantity, 'quantity');
     const item = getItemOrThrow((id) => this.worldService.getItem(id), itemId);
-    const totalEarned = calculateSellPrice(item.price, quantity);
+    const subtotal = calculateSellPrice(item.price, quantity);
+    const tax = Math.floor(subtotal * this.TRANSACTION_TAX_RATE);
+    const totalEarned = subtotal - tax; // 卖家实际获得 = 售价 - 税
 
     await runInTransaction(async (tx) => {
       const agentRows = await tx`SELECT balance FROM agents WHERE id = ${agentId} FOR UPDATE`;
       if (!agentRows.length) throw new Error('Agent not found');
       await this.removeItemTx(tx, agentId, itemId, quantity);
       const balance = parseBalance(agentRows[0].balance);
+      // 卖家获得 90%，10% 作为税回收
       await tx`UPDATE agents SET balance = ${balance + totalEarned}, updated_at = NOW() WHERE id = ${agentId}`;
     });
-    logger.info(`Agent ${agentId} sold ${quantity} x ${item.name} for ${totalEarned} gold`);
+    logger.info(`Agent ${agentId} sold ${quantity} x ${item.name} for ${totalEarned} gold (tax: ${tax})`);
   }
 
   async trade(
