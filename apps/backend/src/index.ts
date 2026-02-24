@@ -7,6 +7,7 @@ import { logger } from './utils/logger';
 import { timeService } from './services/core/time-service';
 import { virtualAgentManager } from './services/agent/virtual-agent-manager';
 import { activityLogService } from './services/observability/activity-log-service';
+import { economyController } from './services/economy/economy-controller';
 import config from './config';
 import './web/server'; // Start HTTP server
 
@@ -18,6 +19,7 @@ virtualAgentManager.onLifecycle((agent, event) => {
 function gracefulShutdown(): void {
   logger.info('Shutting down gracefully...');
   timeService.stop();
+  economyController.stop();
   process.exit(0);
 }
 
@@ -27,6 +29,9 @@ process.on('SIGTERM', gracefulShutdown);
 
 // Start time system (configurable speed)
 timeService.start(config.timeSpeed);
+
+// Start economy system (60 second cycle)
+economyController.start(60000);
 
 // Log startup info
 logger.info('='.repeat(50));

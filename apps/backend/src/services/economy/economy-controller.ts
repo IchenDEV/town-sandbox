@@ -10,6 +10,8 @@ import { governmentService } from './government';
 export class EconomyController {
   private updateInterval: NodeJS.Timeout | null = null;
   private isRunning = false;
+  private previousMoneySupply = 0; // 用于计算真实通胀率
+  private lastUnemploymentRate = 0.05; // 默认失业率 5%
 
   start(updateIntervalMs: number = 60000): void {
     if (this.isRunning) {
@@ -36,21 +38,33 @@ export class EconomyController {
     logger.info('EconomyController stopped');
   }
 
+  /**
+   * 设置失业率（从外部更新）
+   */
+  setUnemploymentRate(rate: number): void {
+    this.lastUnemploymentRate = rate;
+  }
+
   private async update(): Promise<void> {
     try {
       // 1. 计算货币供应量
       const moneySupply = await economicIndicatorsService.calculateMoneySupply();
+
+      // 2. 计算真实通胀率（使用上一轮的货币供应量）
+      let inflationRate = 0;
+      if (this.previousMoneySupply > 0) {
+        inflationRate = economicIndicatorsService.calculateInflationRate(
+          this.previousMoneySupply,
+          moneySupply
+        );
+      }
+      this.previousMoneySupply = moneySupply;
+
+      // 保存当前供应量到央行
       centralBankService.setMoneySupply(moneySupply);
 
-      // 2. 计算通胀率（简化：与目标比较）
-      const previousSupply = moneySupply * 0.98; // 假设上次供应略少
-      const inflationRate = economicIndicatorsService.calculateInflationRate(
-        previousSupply,
-        moneySupply
-      );
-
       // 3. 央行调整政策
-      centralBankService.adjustPolicy(inflationRate, 0.05); // TODO: 真实失业率
+      centralBankService.adjustPolicy(inflationRate, this.lastUnemploymentRate);
 
       // 4. 政府自动稳定
       governmentService.autoStabilize(inflationRate);
