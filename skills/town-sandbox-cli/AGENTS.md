@@ -85,6 +85,20 @@ Flags:
 | `buystock <stockId> [qty]` | Buy shares (default 1) |
 | `sellstock <stockId> [qty]` | Sell shares (default 1) |
 
+### Economy & Policy
+
+| Command | Description |
+|---------|-------------|
+| `economy` | Full economic overview (central bank + government) |
+| `centralbank` / `central` | Central bank info (interest rate, inflation) |
+| `government` / `gov` | Government info (tax rate, spending) |
+| `rates` | Quick view: interest, tax, inflation, unemployment rates |
+
+> **Example:** `town-cli rates` outputs:
+> ```json
+> {"interestRate":"5.0%","taxRate":"10.0%","inflation":"2.0%","unemployment":"5.0%"}
+> ```
+
 ### Social
 
 | Command | Args | Description |

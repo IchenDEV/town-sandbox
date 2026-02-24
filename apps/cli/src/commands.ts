@@ -115,6 +115,32 @@ export const COMMANDS: Record<string, CommandHandler> = {
     if (!stockId) return usage('sellstock <stockId> [quantity]');
     log(await trpc.agentActions.sellStock.mutate({ stockId, quantity }));
   },
+
+  // Economy commands
+  economy: async (trpc) => {
+    const [centralBank, government] = await Promise.all([
+      trpc.economy.getCentralBank.query(),
+      trpc.economy.getGovernment.query(),
+    ]);
+    log({ centralBank, government });
+  },
+  centralbank: async (trpc) => log(await trpc.economy.getCentralBank.query()),
+  central: async (trpc) => log(await trpc.economy.getCentralBank.query()),
+  government: async (trpc) => log(await trpc.economy.getGovernment.query()),
+  gov: async (trpc) => log(await trpc.economy.getGovernment.query()),
+  rates: async (trpc) => {
+    const [cb, gov] = await Promise.all([
+      trpc.economy.getCentralBank.query(),
+      trpc.economy.getGovernment.query(),
+    ]);
+    log({
+      interestRate: cb.interestRatePercent,
+      taxRate: gov.taxRatePercent,
+      inflation: cb.currentInflationPercent,
+      unemployment: cb.unemploymentRatePercent,
+    });
+  },
+
   activity: async (trpc, _agentId, args) => {
     const count = parseInt(args!) || 20;
     log(await trpc.world.getActivity.query({ count }));
