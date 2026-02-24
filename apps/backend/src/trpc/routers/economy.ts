@@ -45,7 +45,9 @@ export const economyRouter = router({
       taxRate: state.taxRate,
       taxRatePercent: (state.taxRate * 100).toFixed(1) + '%',
       spending: state.spending,
+      spendingPerCycle: state.spendingPerCycle,
       taxRevenue: state.taxRevenue,
+      totalInjected: state.totalInjected,
       spendingMultiplier: multiplier.toFixed(2) + 'x',
     };
   }),

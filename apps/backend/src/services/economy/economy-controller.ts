@@ -95,12 +95,17 @@ export class EconomyController {
       // 5. 政府自动稳定
       governmentService.autoStabilize(inflationRate);
 
+      // 6. 政府支出（福利分发）- 向低收入 agent 注入货币
+      await governmentService.distributeWelfare(3);
+
       const bankState = centralBankService.getState();
+      const govtState = governmentService.getState();
       logger.info(
         `Economy: inflation=${(inflationRate * 100).toFixed(2)}%, ` +
         `rate=${(bankState.interestRate * 100).toFixed(1)}%, ` +
         `unemployment=${(unemploymentRate * 100).toFixed(1)}%, ` +
-        `supply=${moneySupply.toFixed(0)}`
+        `supply=${moneySupply.toFixed(0)}, ` +
+        `govt_injected=${govtState.totalInjected}`
       );
     } catch (error) {
       logger.warn('Economy update failed:', error);
