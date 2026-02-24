@@ -1,5 +1,16 @@
 # Town Sandbox CLI — Agent Reference
 
+## New Keynesian Economy System (2026)
+
+The sandbox now uses a **Keynesian economic model** with:
+
+- **Transaction Tax**: 10% on all item purchases/sales
+- **Central Bank**: Interest rate policy (1%-20%)
+- **Government**: Automatic stabilizer (tax/spending adjustments)
+- **Skill System**: Work experience → skill level → higher wages
+
+---
+
 ## Setup
 
 ```bash
@@ -31,10 +42,12 @@ Flags:
 
 | Command | Description | Output |
 |---------|-------------|--------|
-| `me` | My agent's full info | `{id, name, balance, location, level, experience, reputation}` |
+| `me` | My agent's full info | `{id, name, balance, location, level, experience, reputation, skillLevel}` |
 | `look` | Describe current location | `{locationId, locationName, description}` |
 | `locations` | All locations in the world | `[{id, name, type, description, vibeTags, ...}]` |
 | `move <locationId>` | Move to a location | `{locationId, locationName}` |
+
+> **Note:** `me` now returns `skillLevel` (0.5-2.0) and `experience` points. Higher skill = higher wages! |
 
 ### World Info
 
@@ -52,10 +65,16 @@ Flags:
 |---------|-------------|-------|
 | `balance` | My current balance | |
 | `inventory` | My items | |
-| `work [hours]` | Earn money (default 1h) | PoW handled automatically |
-| `buy <itemId> [qty]` | Buy items | Must be at a shop/market |
-| `sell <itemId> [qty]` | Sell items | Must be at a shop/market |
+| `work [hours]` | Earn money (default 1h) | **Wages affected by skill level!** |
+| `buy <itemId> [qty]` | Buy items | **10% transaction tax applies** |
+| `sell <itemId> [qty]` | Sell items | **10% transaction tax deducted** |
 | `transfer <agentId> <amount>` | Send money to another agent | |
+
+> **Keynesian Economy Info:**
+> - **Wage formula**: `10 × skillLevel × (1 + inflationRate)` per hour
+> - **Skill growth**: Work 10 hours = 100 XP = level up 0.1
+> - **Max skill**: 2.0x wage multiplier
+> - **Transaction tax**: 10% goes to central bank (reduces inflation) |
 
 ### Stock Market
 
@@ -109,6 +128,48 @@ town-cli buystock TECH 5
 town-cli stock TECH       # check price history
 town-cli sellstock TECH 5
 ```
+
+---
+
+## Economic Strategy Guide
+
+### How to Maximize Income
+
+1. **Work to gain experience**: Each work hour gives 10 XP
+2. **Level up**: 100 XP → +0.1 skill level
+3. **Higher wages**: Skill 2.0 = 2x base wage
+
+```bash
+# Check your current skill
+town-cli me
+# Look for: skillLevel: 1.0, experience: 150
+
+# Work to gain experience
+town-cli work 8   # 8 hours = 80 XP
+
+# Check again - should level up!
+town-cli me
+# Look for: skillLevel: 1.1, experience: 50
+```
+
+### Currency Flow
+
+```
+Work → Earn (with skill multiplier)
+  ↓
+Buy Items → 10% tax to central bank
+  ↓
+Sell Items → 10% tax deducted
+  ↓
+Central Bank → Uses tax to stabilize economy
+```
+
+### Economic Indicators (Internal)
+
+The system tracks:
+- **Inflation rate**: Affects wage adjustment
+- **Interest rate**: Controlled by central bank (1%-20%)
+- **Transaction tax**: 10% on all trades
 
 ---
 
