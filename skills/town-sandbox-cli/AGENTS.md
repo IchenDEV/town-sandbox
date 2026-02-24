@@ -70,11 +70,9 @@ Flags:
 | `sell <itemId> [qty]` | Sell items | **10% transaction tax deducted** |
 | `transfer <agentId> <amount>` | Send money to another agent | |
 
-> **Keynesian Economy Info:**
-> - **Wage formula**: `10 × skillLevel × (1 + inflationRate)` per hour
-> - **Skill growth**: Work 10 hours = 100 XP = level up 0.1
-> - **Max skill**: 2.0x wage multiplier
-> - **Transaction tax**: 10% goes to central bank (reduces inflation) |
+> **Transaction Tax Rates:**
+> - **Items**: 10% on purchase, 10% on sale
+> - **Stocks**: 1% on buy, 1% on sale |
 
 ### Stock Market
 
