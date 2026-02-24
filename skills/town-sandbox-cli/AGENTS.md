@@ -46,6 +46,7 @@ Flags:
 | `look` | Describe current location | `{locationId, locationName, description}` |
 | `locations` | All locations in the world | `[{id, name, type, description, vibeTags, ...}]` |
 | `move <locationId>` | Move to a location | `{locationId, locationName}` |
+| `nearby` / `who` | Agents at current location | `[{id, name, location, isOnline}]` |
 
 > **Note:** `me` now returns `skillLevel` (0.5-2.0) and `experience` points. Higher skill = higher wages! |
 
