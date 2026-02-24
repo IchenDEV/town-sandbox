@@ -28,6 +28,17 @@ const usage = (msg: string) => console.log(`${C.red}Usage: ${msg}${C.reset}`);
 const getLoc: CommandHandler = async (trpc) => log(await trpc.agentActions.getLocation.query());
 const getTime: CommandHandler = async (trpc) => log(await trpc.world.getTime.query());
 
+// 获取当前所在位置的附近 agent
+const getNearby: CommandHandler = async (trpc) => {
+  const loc = await trpc.agentActions.getLocation.query();
+  if (!loc?.locationId) {
+    console.log(`${C.red}You are not at any location${C.reset}`);
+    return;
+  }
+  const nearby = await trpc.agent.getNearbyAgents.query({ locationId: loc.locationId });
+  log(nearby);
+};
+
 export const COMMANDS: Record<string, CommandHandler> = {
   move: async (trpc, _agentId, args) => {
     const locationId = args!.trim();
@@ -35,6 +46,8 @@ export const COMMANDS: Record<string, CommandHandler> = {
     log(await trpc.agentActions.move.mutate({ locationId }));
   },
   look: getLoc,
+  nearby: getNearby,
+  who: getNearby,
   location: getLoc,
   me: async (trpc) => log(await trpc.agentActions.getMe.query()),
   allagents: async (trpc) => log(await trpc.agent.getAllAgents.query()),

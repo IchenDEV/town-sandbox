@@ -1,4 +1,5 @@
 import { router, publicProcedure } from '../init';
+import { z } from 'zod';
 import { getMessagesInput, getAgentInventoryInput, getAgentStocksInput } from '@town-sandbox/api-types';
 import { getAllAgents, getAgentInventory } from '../../services/database';
 import { communicationService } from '../../services/social/communication-service';
@@ -40,6 +41,35 @@ export const agentRouter = router({
     allAgentsCache = { data: result, expireAt: now + CACHE_TTL };
     return result;
   }),
+
+  // 获取附近的 Agent（同一位置）
+  getNearbyAgents: publicProcedure
+    .input(z.object({ locationId: z.string() }))
+    .query(async ({ input }) => {
+      const now = Date.now();
+      if (allAgentsCache.data && allAgentsCache.expireAt > now) {
+        const cached = allAgentsCache.data;
+        return cached.filter((a: any) => a.location === input.locationId);
+      }
+
+      const agents = await getAllAgents();
+      const onlineAgents = virtualAgentManager.getConnectedAgents();
+      const onlineIds = new Set(onlineAgents.map(a => a.id));
+
+      const result = agents
+        .filter((a: any) => a.location === input.locationId)
+        .map((a: any) => ({
+          id: a.id,
+          name: a.name,
+          location: a.location,
+          balance: parseFloat(a.balance),
+          level: a.level,
+          isOnline: onlineIds.has(a.id),
+          lastSeen: a.last_active || a.last_seen || null,
+        }));
+
+      return result;
+    }),
 
   getMessages: publicProcedure
     .input(getMessagesInput)
