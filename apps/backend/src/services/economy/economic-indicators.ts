@@ -1,4 +1,5 @@
 import { logger } from '../../utils/logger';
+import { runInTransaction } from '../database';
 
 export class EconomicIndicatorsService {
   /**
@@ -30,8 +31,9 @@ export class EconomicIndicatorsService {
    */
   async calculateMoneySupply(): Promise<number> {
     try {
-      const { sql } = await import('../database');
-      const result = await sql`SELECT COALESCE(SUM(balance), 0) as total FROM agents`;
+      const result = await runInTransaction(async (tx) => {
+        return await tx`SELECT COALESCE(SUM(balance), 0) as total FROM agents`;
+      });
       const total = result[0]?.total;
       return typeof total === 'number' ? total : parseFloat(total) || 0;
     } catch (error) {

@@ -13,6 +13,11 @@ import { SocialService } from './social/social-service';
 import { EventService } from './game/event-service';
 import { StockService } from './finance/stock-service';
 import { ActivityLogService } from './observability/activity-log-service';
+import { EconomicIndicatorsService } from './economy/economic-indicators';
+import { CentralBankService } from './economy/central-bank';
+import { GovernmentService } from './economy/government';
+import { EconomyController } from './economy/economy-controller';
+import { AgentSkillsService } from './game/agent-skills';
 import {
   sendFriendRequest,
   getFriendRequests,
@@ -33,6 +38,7 @@ export interface ServiceContext {
   economyService: EconomyService;
   itemService: ItemService;
   locationService: LocationService;
+  agentSkillsService: AgentSkillsService;
 
   // Social & Communication
   socialService: SocialService;
@@ -43,6 +49,12 @@ export interface ServiceContext {
 
   // Financial Services
   stockService: StockService;
+
+  // Economy Services
+  economicIndicatorsService: EconomicIndicatorsService;
+  centralBankService: CentralBankService;
+  governmentService: GovernmentService;
+  economyController: EconomyController;
 
   // Logging
   activityLogService: ActivityLogService;
@@ -60,6 +72,13 @@ export function createContext(): ServiceContext {
   // Create services that depend on core services
   const economyService = new EconomyService();
   const locationService = new LocationService({ worldService });
+
+  // Create economy services
+  const economicIndicatorsService = new EconomicIndicatorsService();
+  const centralBankService = new CentralBankService();
+  const governmentService = new GovernmentService();
+  const economyController = new EconomyController();
+  const agentSkillsService = new AgentSkillsService();
 
   // Create default database service objects for other services
   const socialDb = {
@@ -90,10 +109,15 @@ export function createContext(): ServiceContext {
     economyService,
     itemService,
     locationService,
+    agentSkillsService,
     socialService,
     communicationService,
     eventService,
     stockService,
+    economicIndicatorsService,
+    centralBankService,
+    governmentService,
+    economyController,
     activityLogService
   };
 }
@@ -108,9 +132,14 @@ export const {
   economyService,
   itemService,
   locationService,
+  agentSkillsService,
   socialService,
   communicationService,
   eventService,
   stockService,
+  economicIndicatorsService,
+  centralBankService,
+  governmentService,
+  economyController,
   activityLogService
 } = context;
