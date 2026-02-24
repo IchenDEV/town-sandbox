@@ -1,11 +1,39 @@
 import useTranslation from '../../hooks/useTranslation';
+import { useWorldStore } from '../../store';
 
 export function Footer() {
   const { t } = useTranslation();
+  const { centralBank, government } = useWorldStore();
 
   return (
-    <footer className="px-8 py-4 border-t" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-muted)' }}>
+    <footer className="px-8 py-3 border-t" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-muted)' }}>
       <div className="max-w-[1400px] mx-auto flex justify-between items-center text-sm">
+        {/* Economic Indicators */}
+        <div className="flex items-center gap-4">
+          {centralBank && (
+            <div className="flex items-center gap-3 text-xs">
+              <span className="flex items-center gap-1">
+                <span style={{ color: 'var(--color-text-muted)' }}>利率:</span>
+                <span style={{ color: 'var(--color-accent)' }}>{centralBank.interestRatePercent}</span>
+              </span>
+              <span className="flex items-center gap-1">
+                <span style={{ color: 'var(--color-text-muted)' }}>通胀:</span>
+                <span style={{ color: Number(centralBank.currentInflation) > 0 ? '#ef4444' : '#22c55e' }}>
+                  {centralBank.currentInflationPercent}
+                </span>
+              </span>
+            </div>
+          )}
+          {government && (
+            <div className="flex items-center gap-3 text-xs">
+              <span className="flex items-center gap-1">
+                <span style={{ color: 'var(--color-text-muted)' }}>税率:</span>
+                <span style={{ color: 'var(--color-accent)' }}>{government.taxRatePercent}</span>
+              </span>
+            </div>
+          )}
+        </div>
+
         <div className="flex items-center gap-4">
           <a
             href="https://github.com/IchenDEV/town-sandbox"

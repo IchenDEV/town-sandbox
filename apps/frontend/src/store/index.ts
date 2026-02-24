@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Agent, ActivityLog, WorldTime, Weather, Location, Message } from '../types';
-import { fetchAllData, fetchAgents, fetchAllAgents, fetchActivity, fetchMessages, fetchTimeWeather } from '../services/api';
+import type { CentralBankInfo, GovernmentInfo } from '../services/api';
+import { fetchAllData, fetchAgents, fetchAllAgents, fetchActivity, fetchMessages, fetchTimeWeather, fetchCentralBank, fetchGovernment } from '../services/api';
 
 interface WorldState {
   // State
@@ -11,6 +12,8 @@ interface WorldState {
   messages: Message[];
   worldTime: WorldTime | null;
   weather: Weather | null;
+  centralBank: CentralBankInfo | null;
+  government: GovernmentInfo | null;
   loading: boolean;
   error: string | null;
 
@@ -19,6 +22,7 @@ interface WorldState {
   loadActivity: () => Promise<void>;
   loadMessages: () => Promise<void>;
   loadTimeWeather: () => Promise<void>;
+  loadEconomy: () => Promise<void>;
   refreshData: () => Promise<void>;
   initialize: () => () => void;
 }
@@ -32,6 +36,8 @@ export const useWorldStore = create<WorldState>((set, get) => ({
   messages: [],
   worldTime: null,
   weather: null,
+  centralBank: null,
+  government: null,
   loading: true,
   error: null,
 
@@ -84,6 +90,18 @@ export const useWorldStore = create<WorldState>((set, get) => ({
     }
   },
 
+  loadEconomy: async () => {
+    try {
+      const [cb, gov] = await Promise.all([
+        fetchCentralBank(),
+        fetchGovernment()
+      ]);
+      set({ centralBank: cb, government: gov });
+    } catch (e) {
+      console.error('Failed to load economy:', e);
+    }
+  },
+
   refreshData: async () => {
     try {
       const [agentsData, allAgentsData] = await Promise.all([
@@ -97,11 +115,14 @@ export const useWorldStore = create<WorldState>((set, get) => ({
   },
 
   initialize: () => {
-    const { loadAllData, loadActivity, loadMessages, loadTimeWeather, refreshData } = get();
+    const { loadAllData, loadActivity, loadMessages, loadTimeWeather, loadEconomy, refreshData } = get();
 
     const init = async () => {
       set({ loading: true });
-      await loadAllData();
+      await Promise.all([
+        loadAllData(),
+        loadEconomy()
+      ]);
       await loadActivity();
       await loadMessages();
       set({ loading: false });
@@ -115,6 +136,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
       if (!polling) return;
       refreshData();
       loadTimeWeather();
+      loadEconomy();
       loadActivity();
       loadMessages();
     }, 5000);
@@ -124,6 +146,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
       if (polling) {
         // Refresh immediately when tab becomes visible again
         refreshData();
+        loadEconomy();
         loadActivity();
         loadMessages();
       }

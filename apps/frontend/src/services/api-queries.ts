@@ -21,6 +21,25 @@ export interface AgentStockHolding {
   profitLossPercent: number;
 }
 
+export interface CentralBankInfo {
+  interestRate: number;
+  interestRatePercent: string;
+  targetInflation: number;
+  targetInflationPercent: string;
+  currentInflation: number;
+  currentInflationPercent: string;
+  unemploymentRate: number;
+  unemploymentRatePercent: string;
+}
+
+export interface GovernmentInfo {
+  taxRate: number;
+  taxRatePercent: string;
+  spending: number;
+  taxRevenue: number;
+  spendingMultiplier: string;
+}
+
 export async function fetchAllData() {
   return trpc.world.getAll.query();
 }
@@ -88,4 +107,12 @@ export async function checkNeedsSetup(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+export async function fetchCentralBank(): Promise<CentralBankInfo> {
+  return trpc.economy.getCentralBank.query() as Promise<CentralBankInfo>;
+}
+
+export async function fetchGovernment(): Promise<GovernmentInfo> {
+  return trpc.economy.getGovernment.query() as Promise<GovernmentInfo>;
 }
