@@ -12,10 +12,22 @@ export function parseBalance(raw: unknown): number {
   return num;
 }
 
-const WAGE_PER_HOUR = 10;
+const BASE_WAGE_PER_HOUR = 10;
 
-export function calculateWorkEarnings(hours: number): number {
-  return hours * WAGE_PER_HOUR;
+export interface WageParams {
+  hours: number;
+  skillMultiplier: number;
+  inflationRate: number;
+}
+
+export function calculateWorkEarnings(
+  hours: number,
+  skillMultiplier: number = 1.0,
+  inflationRate: number = 0
+): number {
+  const baseEarnings = hours * BASE_WAGE_PER_HOUR;
+  const inflationFactor = 1 + inflationRate;
+  return Math.floor(baseEarnings * skillMultiplier * inflationFactor);
 }
 
 export function validateWorkHours(hours: number): void {
