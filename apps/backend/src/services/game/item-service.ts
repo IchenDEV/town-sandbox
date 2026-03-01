@@ -4,11 +4,47 @@ import { WorldService } from '../core/world-service';
 import { logger } from '../../utils/logger';
 import { assertPositiveInt, parseBalance, getItemOrThrow, calculateSellPrice } from './item-validation';
 
+const MAX_INVENTORY_SLOTS = 20; // 最大库存格数
+
 class ItemService {
   private worldService: WorldService;
 
   constructor(worldService?: WorldService) {
     this.worldService = worldService || new WorldService();
+  }
+
+  /**
+   * 获取库存使用情况
+   */
+  async getInventoryUsage(agentId: string): Promise<{ used: number; max: number }> {
+    const rows = await getAgentInventory(agentId);
+    return {
+      used: rows.length,
+      max: MAX_INVENTORY_SLOTS
+    };
+  }
+
+  /**
+   * 检查是否可以添加物品（有空位）
+   */
+  private async checkInventorySpace(tx: any, agentId: string, itemId: string, quantity: number): Promise<void> {
+    // 检查是否已拥有该物品
+    const existing = await tx`
+      SELECT quantity FROM agent_inventory
+      WHERE agent_id = ${agentId} AND item_id = ${itemId}
+    `;
+
+    if (existing.length === 0) {
+      // 新物品，检查是否有空位
+      const allItems = await tx`
+        SELECT COUNT(*) as count FROM agent_inventory WHERE agent_id = ${agentId}
+      `;
+      const usedSlots = Number(allItems[0]?.count || 0);
+
+      if (usedSlots >= MAX_INVENTORY_SLOTS) {
+        throw new Error(`库存已满！最多只能存放 ${MAX_INVENTORY_SLOTS} 种物品。请先卖出一些物品。`);
+      }
+    }
   }
 
   private async assertAgentExistsTx(tx: any, agentId: string): Promise<void> {
@@ -57,6 +93,7 @@ class ItemService {
 
     await runInTransaction(async (tx) => {
       await this.assertAgentExistsTx(tx, agentId);
+      await this.checkInventorySpace(tx, agentId, itemId, quantity);
       await this.addItemTx(tx, agentId, itemId, quantity);
     });
     logger.info(`Agent ${agentId} received ${quantity} x ${item.name}`);
@@ -86,6 +123,9 @@ class ItemService {
       if (!agentRows.length) throw new Error('Agent not found');
       const balance = parseBalance(agentRows[0].balance);
       if (balance < totalCost) throw new Error('Insufficient funds');
+
+      // 检查库存空间
+      await this.checkInventorySpace(tx, agentId, itemId, quantity);
 
       // 购买者余额减少（支付总价）
       await tx`UPDATE agents SET balance = ${balance - totalCost}, updated_at = NOW() WHERE id = ${agentId}`;

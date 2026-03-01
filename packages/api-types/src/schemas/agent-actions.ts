@@ -59,3 +59,11 @@ export const getInboxInput = z.object({
   limit: z.number().int().positive().max(200).default(50),
   includeBroadcast: z.boolean().default(true),
 });
+
+export const startQuestInput = z.object({
+  questId: z.string().min(1),
+});
+
+export const claimQuestInput = z.object({
+  questId: z.string().min(1),
+});

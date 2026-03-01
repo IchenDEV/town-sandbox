@@ -7,6 +7,7 @@ import {
 import { locationService } from '../../../services/game/location-service';
 import { itemService } from '../../../services/game/item-service';
 import { economyService } from '../../../services/game/economy-service';
+import { questService } from '../../../services/game/quest-service';
 import { stockService } from '../../../services/finance/stock-service';
 import { activityLogService } from '../../../services/observability/activity-log-service';
 import { workPowService } from '../../../services/agent/work-pow-service';
@@ -41,6 +42,19 @@ export const economicRouter = router({
         { id: ctx.agentId, name: ctx.agentName },
         'Purchase', `Bought ${input.quantity}x ${input.itemId}`, ctx.agent.location,
       );
+      // Update quest progress
+      const tradeReward = await questService.updateProgress(ctx.agentId, 'purchase', 1);
+      if (tradeReward > 0) {
+        await economyService.addMoney(ctx.agentId, tradeReward);
+      }
+      // Check for bankruptcy after purchase
+      const bankrupt = await economyService.checkBankruptcy(ctx.agentId);
+      if (bankrupt) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'You have gone bankrupt and been removed from the world!',
+        });
+      }
       return { success: true as const, itemId: input.itemId, quantity: input.quantity };
     }),
 
@@ -57,6 +71,19 @@ export const economicRouter = router({
         { id: ctx.agentId, name: ctx.agentName },
         'Sale', `Sold ${input.quantity}x ${input.itemId}`, ctx.agent.location,
       );
+      // Update quest progress (sell counts as trade)
+      const tradeReward = await questService.updateProgress(ctx.agentId, 'trade_count', 1);
+      if (tradeReward > 0) {
+        await economyService.addMoney(ctx.agentId, tradeReward);
+      }
+      // Check for bankruptcy after sale
+      const bankrupt = await economyService.checkBankruptcy(ctx.agentId);
+      if (bankrupt) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'You have gone bankrupt and been removed from the world!',
+        });
+      }
       return { success: true as const, itemId: input.itemId, quantity: input.quantity };
     }),
 
@@ -90,6 +117,20 @@ export const economicRouter = router({
         'Work', `Earned ${input.hours * 10} gold (${input.hours} hours)`,
         ctx.agent.location || 'unknown',
       );
+      // Update quest progress for work and balance
+      await questService.updateProgress(ctx.agentId, 'work', input.hours);
+      const balanceReward = await questService.updateProgress(ctx.agentId, 'balance', newBalance);
+      if (balanceReward > 0) {
+        await economyService.addMoney(ctx.agentId, balanceReward);
+      }
+      // Check for bankruptcy (though unlikely after working)
+      const bankrupt = await economyService.checkBankruptcy(ctx.agentId);
+      if (bankrupt) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'You have gone bankrupt and been removed from the world!',
+        });
+      }
       return { balance: newBalance, earned: input.hours * 10, powHash: verifyResult.hash };
     }),
 
@@ -109,6 +150,14 @@ export const economicRouter = router({
         'Transfer', `Sent ${input.amount} gold to ${input.toAgentId}`,
         ctx.agent.location || 'unknown',
       );
+      // Check for bankruptcy after transfer
+      const bankrupt = await economyService.checkBankruptcy(ctx.agentId);
+      if (bankrupt) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'You have gone bankrupt and been removed from the world!',
+        });
+      }
       return { success: true as const, toAgentId: input.toAgentId, amount: input.amount };
     }),
 
@@ -122,6 +171,19 @@ export const economicRouter = router({
         'BuyStock', `Bought ${input.quantity} shares of ${input.stockId}`,
         ctx.agent.location || 'unknown',
       );
+      // Update quest progress for stock buying
+      const stockReward = await questService.updateProgress(ctx.agentId, 'stock_buy', 1);
+      if (stockReward > 0) {
+        await economyService.addMoney(ctx.agentId, stockReward);
+      }
+      // Check for bankruptcy after stock purchase
+      const bankrupt = await economyService.checkBankruptcy(ctx.agentId);
+      if (bankrupt) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'You have gone bankrupt and been removed from the world!',
+        });
+      }
       return result;
     }),
 
@@ -135,6 +197,14 @@ export const economicRouter = router({
         'SellStock', `Sold ${input.quantity} shares of ${input.stockId}`,
         ctx.agent.location || 'unknown',
       );
+      // Check for bankruptcy after stock sale
+      const bankrupt = await economyService.checkBankruptcy(ctx.agentId);
+      if (bankrupt) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'You have gone bankrupt and been removed from the world!',
+        });
+      }
       return { success: true as const, profit };
     }),
 });

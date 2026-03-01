@@ -6,7 +6,7 @@ import { DetailModal } from './detail-modal';
 import { Footer } from './footer/footer';
 import { ErrorBoundary } from './common/error-boundary';
 import useTranslation from '../hooks/useTranslation';
-import type { Location, Agent } from '../types';
+import type { Location, Agent, WorldEvent } from '../types';
 
 type DetailType = 'location' | 'agent';
 type DetailItem = Location | Agent;
@@ -19,6 +19,7 @@ interface AppLayoutProps {
   messages: any[];
   worldTime: any;
   weather: any;
+  events: WorldEvent[];
   modalState: { isOpen: boolean; type: DetailType | null; item: DetailItem | null };
   getLocationName: (id: string) => string;
   onLocationClick: (location: Location) => void;
@@ -34,6 +35,7 @@ export function AppLayout({
   messages,
   worldTime,
   weather,
+  events,
   modalState,
   getLocationName,
   onLocationClick,
@@ -44,7 +46,7 @@ export function AppLayout({
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-[var(--color-bg-primary)]">
-      <Header worldTime={worldTime} weather={weather} />
+      <Header worldTime={worldTime} weather={weather} events={events} />
       <main className="flex-1 grid grid-cols-[1fr_340px] gap-12 px-8 py-6 max-w-[1400px] w-full mx-auto min-h-0 overflow-hidden">
         <div className="flex flex-col gap-8 min-h-0 h-full overflow-hidden">
           <section className="flex-[1.2] min-h-0 relative overflow-hidden">

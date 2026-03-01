@@ -18,6 +18,7 @@ import { CentralBankService } from './economy/central-bank';
 import { GovernmentService } from './economy/government';
 import { EconomyController } from './economy/economy-controller';
 import { AgentSkillsService } from './game/agent-skills';
+import { QuestService } from './game/quest-service';
 import {
   sendFriendRequest,
   getFriendRequests,
@@ -39,6 +40,7 @@ export interface ServiceContext {
   itemService: ItemService;
   locationService: LocationService;
   agentSkillsService: AgentSkillsService;
+  questService: QuestService;
 
   // Social & Communication
   socialService: SocialService;
@@ -101,6 +103,7 @@ export function createContext(): ServiceContext {
   const eventService = new EventService(timeService, worldService, economyService);
   const stockService = new StockService();
   const activityLogService = new ActivityLogService(activityDb);
+  const questService = new QuestService();
   activityLogService.enableDatabase();
 
   return {
@@ -110,6 +113,7 @@ export function createContext(): ServiceContext {
     itemService,
     locationService,
     agentSkillsService,
+    questService,
     socialService,
     communicationService,
     eventService,

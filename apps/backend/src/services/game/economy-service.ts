@@ -1,6 +1,6 @@
 import { Agent } from '../../types';
 import { loadAgent, saveAgent, getOrCreateAgent } from '../../models';
-import { runInTransaction } from '../database';
+import { runInTransaction, getAgent as dbGetAgent } from '../database';
 import { logger } from '../../utils/logger';
 import { assertPositive, parseBalance, calculateWorkEarnings, validateWorkHours } from './pricing-helpers';
 
@@ -10,11 +10,41 @@ export interface AgentModelFunctions {
   getOrCreateAgent: (agentId: string, agentName: string) => Promise<Agent>;
 }
 
+const BANKRUPTCY_THRESHOLD = 0; // 余额低于此值则破产
+
 class EconomyService {
   private agentModel?: AgentModelFunctions;
 
   constructor(agentModel?: AgentModelFunctions) {
     this.agentModel = agentModel;
+  }
+
+  /**
+   * 检查并处理破产
+   * 如果余额 <= 0，删除 Agent
+   */
+  async checkBankruptcy(agentId: string): Promise<boolean> {
+    try {
+      const agent = await dbGetAgent(agentId);
+      if (!agent) return false;
+
+      const balance = parseFloat(String(agent.balance));
+      if (balance <= BANKRUPTCY_THRESHOLD) {
+        // 破产！删除 Agent
+        await runInTransaction(async (tx) => {
+          await tx`DELETE FROM agents WHERE id = ${agentId}`;
+          await tx`DELETE FROM agent_inventory WHERE agent_id = ${agentId}`;
+          await tx`DELETE FROM agent_stocks WHERE agent_id = ${agentId}`;
+          // 保留消息记录作为历史
+        });
+        logger.warn(`Agent ${agentId} has gone bankrupt and been deleted! Final balance: ${balance}`);
+        return true;
+      }
+      return false;
+    } catch (error) {
+      logger.error(`Bankruptcy check failed for ${agentId}:`, error);
+      return false;
+    }
   }
 
   private async getBalanceInTx(tx: any, agentId: string): Promise<number> {

@@ -61,3 +61,23 @@ export interface Message {
   content: string;
   timestamp: number;
 }
+
+export type EventType = 'weather' | 'economic' | 'social' | 'festival' | 'emergency';
+
+export interface EventEffect {
+  target: 'price' | 'location' | 'spawn' | 'weather';
+  change: number | Record<string, unknown>;
+  duration?: number;
+}
+
+export interface WorldEvent {
+  id: string;
+  name: string;
+  description: string;
+  type: EventType;
+  startTime: number;
+  endTime: number;
+  effects: EventEffect[];
+  notification: string;
+  isGlobal: boolean;
+}

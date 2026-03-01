@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Agent, ActivityLog, WorldTime, Weather, Location, Message } from '../types';
+import type { Agent, ActivityLog, WorldTime, Weather, Location, Message, WorldEvent } from '../types';
 import type { CentralBankInfo, GovernmentInfo } from '../services/api';
 import { fetchAllData, fetchAgents, fetchAllAgents, fetchActivity, fetchMessages, fetchTimeWeather, fetchCentralBank, fetchGovernment } from '../services/api';
 
@@ -12,6 +12,7 @@ interface WorldState {
   messages: Message[];
   worldTime: WorldTime | null;
   weather: Weather | null;
+  events: WorldEvent[];
   centralBank: CentralBankInfo | null;
   government: GovernmentInfo | null;
   loading: boolean;
@@ -36,6 +37,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
   messages: [],
   worldTime: null,
   weather: null,
+  events: [],
   centralBank: null,
   government: null,
   loading: true,
@@ -54,6 +56,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
         locations: allData.locations,
         worldTime: allData.worldTime,
         weather: allData.weather,
+        events: allData.events || [],
         agents: agentsData,
         allAgents: allAgentsData,
         error: null

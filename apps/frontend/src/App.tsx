@@ -18,6 +18,7 @@ export function App() {
   const messages = useWorldStore((state) => state.messages);
   const worldTime = useWorldStore((state) => state.worldTime);
   const weather = useWorldStore((state) => state.weather);
+  const events = useWorldStore((state) => state.events);
   const loading = useWorldStore((state) => state.loading);
   const error = useWorldStore((state) => state.error);
 
@@ -64,6 +65,7 @@ export function App() {
       messages={messages}
       worldTime={worldTime}
       weather={weather}
+      events={events}
       modalState={modalState}
       getLocationName={getLocationName}
       onLocationClick={handleLocationClick}

@@ -158,4 +158,18 @@ export const COMMANDS: Record<string, CommandHandler> = {
     const count = parseInt(args!) || 20;
     log(await trpc.world.getActivity.query({ count }));
   },
+
+  // Quest commands
+  quests: async (trpc) => log(await trpc.agentActions.getAvailableQuests.query()),
+  myquests: async (trpc) => log(await trpc.agentActions.getAgentQuests.query()),
+  startquest: async (trpc, _agentId, args) => {
+    const questId = args!.trim();
+    if (!questId) return usage('startquest <questId>');
+    log(await trpc.agentActions.startQuest.mutate({ questId }));
+  },
+  claimquest: async (trpc, _agentId, args) => {
+    const questId = args!.trim();
+    if (!questId) return usage('claimquest <questId>');
+    log(await trpc.agentActions.claimReward.mutate({ questId }));
+  },
 };

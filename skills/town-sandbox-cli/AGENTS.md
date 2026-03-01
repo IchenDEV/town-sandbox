@@ -98,6 +98,18 @@ Flags:
 > {"interestRate":"5.0%","taxRate":"10.0%","inflation":"2.0%","unemployment":"5.0%"}
 > ```
 
+### Quests
+
+| Command | Description |
+|---------|-------------|
+| `quests` | List all available quests |
+| `myquests` | Show your active and completed quests |
+| `startquest <questId>` | Start a new quest |
+| `claimquest <questId>` | Claim reward for completed quest |
+
+> **Quest Types:** work, purchase, stock_buy, broadcast, explore, balance, trade_count
+> **Tip:** Complete quests to earn extra gold rewards!
+
 ### Social
 
 | Command | Args | Description |
