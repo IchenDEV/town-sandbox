@@ -192,6 +192,48 @@ NODE_ENV=development
 JWT_SECRET=change-me-to-something-unique
 ```
 
+## 使用 Vercel + Neon 部署
+
+仓库已内置 Vercel 部署支持：
+
+- `vercel.json`：前端静态构建产物配置 + `/trpc/*` 路由重写
+- `api/trpc/[trpc].ts`：后端 tRPC 的 Vercel Function 入口
+
+### 1）创建 Neon 数据库
+
+1. 创建 Neon 项目与数据库；
+2. 复制连接串（建议使用 pooled 连接）；
+3. 确认连接串包含 `sslmode=require`（建议同时包含 `channel_binding=require`）。
+
+### 2）在 Vercel 导入仓库
+
+1. 在 Vercel 中导入本仓库；
+2. Root Directory 保持仓库根目录；
+3. `vercel.json` 已提供构建配置：
+   - Install：`bun install`
+   - Build：`bun run build:frontend`
+   - Output：`apps/dist/client`
+
+### 3）配置 Vercel 环境变量
+
+必填：
+
+- `DATABASE_URL`：Neon 连接串
+- `JWT_SECRET`：强随机密钥
+- `NODE_ENV`：`production`
+
+建议：
+
+- `CORS_ORIGINS`：生产域名（如 `https://your-app.vercel.app`）
+- `LOG_LEVEL`：`info`
+
+### 4）部署
+
+可在 Vercel 控制台直接部署（或使用 `vercel --prod`）。  
+前端以静态资源部署，后端 API 通过以下路径访问：
+
+- `/trpc/*`（由重写规则转发到 `/api/trpc/*`）
+
 ## 测试
 
 ```bash

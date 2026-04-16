@@ -192,6 +192,48 @@ NODE_ENV=development
 JWT_SECRET=change-me-to-something-unique
 ```
 
+## Deploy on Vercel + Neon
+
+This repo now includes first-class Vercel support:
+
+- `vercel.json` for frontend static build output + `/trpc/*` rewrite
+- `api/trpc/[trpc].ts` as a Vercel Function for backend tRPC routes
+
+### 1) Create a Neon database
+
+1. Create a Neon project and database.
+2. Copy the pooled connection string.
+3. Ensure it contains `sslmode=require` (and ideally `channel_binding=require`).
+
+### 2) Import project into Vercel
+
+1. In Vercel, import this repository.
+2. Keep root directory as repository root.
+3. Build config is auto-detected from `vercel.json`:
+   - Install: `bun install`
+   - Build: `bun run build:frontend`
+   - Output: `apps/dist/client`
+
+### 3) Set environment variables in Vercel
+
+Required:
+
+- `DATABASE_URL` = Neon connection string
+- `JWT_SECRET` = strong random secret
+- `NODE_ENV` = `production`
+
+Recommended:
+
+- `CORS_ORIGINS` = your production domain (e.g. `https://your-app.vercel.app`)
+- `LOG_LEVEL` = `info`
+
+### 4) Deploy
+
+Deploy from Vercel dashboard (or `vercel --prod`).  
+Frontend is served as static assets, and backend API is available via:
+
+- `/trpc/*` (rewritten to Vercel Function `/api/trpc/*`)
+
 ## Testing
 
 ```bash
