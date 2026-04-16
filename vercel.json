@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "bun install",
+  "buildCommand": "bun run build:frontend",
+  "outputDirectory": "apps/dist/client",
+  "rewrites": [
+    {
+      "source": "/trpc/(.*)",
+      "destination": "/api/trpc/$1"
+    }
+  ]
+}
