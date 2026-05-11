@@ -2,11 +2,14 @@ import * as fs from 'fs';
 import { WorldData } from '../types';
 import { logger } from '../utils/logger';
 import { DATA_DIR, WORLD_FILE } from './shared';
+import config from '../config';
 
-function ensureDataDir(): void {
+function ensureDataDir(): boolean {
+  if (config.isVercel) return false;
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
+  return true;
 }
 
 export function loadWorldData(): WorldData {
@@ -43,6 +46,9 @@ export function loadWorldData(): WorldData {
 }
 
 export function saveWorldData(data: WorldData): void {
-  ensureDataDir();
+  if (!ensureDataDir()) {
+    logger.warn('saveWorldData() skipped in Vercel runtime; use PostgreSQL for production data.');
+    return;
+  }
   fs.writeFileSync(WORLD_FILE, JSON.stringify(data, null, 2));
 }

@@ -1,10 +1,10 @@
-import { createTRPCClient, httpBatchLink } from '@trpc/client';
+import { createTRPCClient, httpLink } from '@trpc/client';
 import type { AppRouter } from '@town-sandbox/backend/trpc';
 import { getCookie } from '../utils/cookie';
 
 export const trpc = createTRPCClient<AppRouter>({
   links: [
-    httpBatchLink({
+    httpLink({
       url: '/trpc',
       headers() {
         const token = getCookie('token');

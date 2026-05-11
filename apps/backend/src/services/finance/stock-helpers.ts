@@ -50,10 +50,21 @@ export function calculateSellPriceImpact(salePrice: number, quantity: number): n
   return Math.max(1, Math.round(salePrice * (1 - (priceImpact * quantity) / 10)));
 }
 
+export interface StockRow {
+  id: string;
+  name: string;
+  symbol: string;
+  price: unknown;
+  change_percent?: unknown;
+  volume?: unknown;
+  market_cap?: unknown;
+  sector?: string | null;
+}
+
 export function createToStock(
   historyByStock: Map<string, Array<{ timestamp: number; price: number }>>,
   appendHistory: (stockId: string, price: number, persist?: boolean) => void
-): (row: any) => Stock {
+): (row: StockRow) => Stock {
   return (row) => {
     const price = parseNumber(row.price, 'stock price');
     const changePercent = parseNumber(row.change_percent ?? 0, 'stock change_percent');
@@ -62,7 +73,7 @@ export function createToStock(
 
     const existingHistory = historyByStock.get(row.id) || [];
     if (existingHistory.length === 0) {
-      appendHistory(row.id, price);
+      appendHistory(row.id, price, false);
     }
 
     return {

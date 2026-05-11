@@ -26,6 +26,9 @@ export class EconomyController {
         logger.error('EconomyController: update failed', err);
       });
     }, updateIntervalMs);
+    if (typeof this.updateInterval === 'object' && 'unref' in this.updateInterval) {
+      this.updateInterval.unref();
+    }
 
     logger.info(`EconomyController started with ${updateIntervalMs}ms interval`);
   }
@@ -37,6 +40,14 @@ export class EconomyController {
     }
     this.isRunning = false;
     logger.info('EconomyController stopped');
+  }
+
+  hasBackgroundTimer(): boolean {
+    return this.updateInterval !== null;
+  }
+
+  async runOnce(): Promise<void> {
+    await this.update();
   }
 
   /**

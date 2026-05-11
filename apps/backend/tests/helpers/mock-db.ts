@@ -30,7 +30,11 @@ function buildQuery(strings: TemplateStringsArray, ...values: unknown[]): { sql:
 }
 
 export function createMockTx(store: InMemoryStore) {
-  return async function mockTx(strings: TemplateStringsArray, ...values: unknown[]): Promise<any[]> {
+  return function mockTx(strings: TemplateStringsArray | InMemoryRow[], ...values: unknown[]): Promise<any[]> | unknown {
+    if (Array.isArray(strings) && !('raw' in strings)) {
+      return { rows: strings, columns: values };
+    }
+
     const { sql } = buildQuery(strings, ...values);
     const sqlUpper = sql.toUpperCase();
 
@@ -98,6 +102,26 @@ export function createMockTx(store: InMemoryStore) {
     }
 
     if (sqlUpper.includes('INSERT INTO STOCKS')) {
+      const bulk = values[0] as { rows?: InMemoryRow[]; columns?: unknown[] } | undefined;
+      if (bulk?.rows && bulk?.columns) {
+        for (const row of bulk.rows) {
+          const id = row.id as string;
+          if (!store.stocks.has(id)) {
+            store.stocks.set(id, {
+              id,
+              name: row.name,
+              symbol: row.symbol,
+              price: row.price,
+              change_percent: row.change_percent,
+              volume: row.volume,
+              market_cap: row.market_cap,
+              sector: row.sector,
+            });
+          }
+        }
+        return Promise.resolve([]);
+      }
+
       const [id, name, symbol, price, changePercent, volume, marketCap, sector] = values;
       if (!store.stocks.has(id as string)) {
         store.stocks.set(id as string, {
@@ -163,7 +187,7 @@ export function createMockTx(store: InMemoryStore) {
       return [];
     }
 
-    return [];
+    return Promise.resolve([]);
   };
 }
 

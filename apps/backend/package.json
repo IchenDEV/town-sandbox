@@ -14,6 +14,7 @@
     "test:clean": "docker exec town-sandbox-db psql -U postgres -d town_sandbox -c \"TRUNCATE messages, social_relations, friend_requests, agent_inventory, agent_quests, agent_stocks, agent_investments, agent_properties, activity_logs CASCADE; DELETE FROM agents WHERE id LIKE 'test-%';\" && bun test",
     "test:coverage": "bun test --coverage",
     "test:services": "bun test tests/services/",
+    "db:init": "bun run src/scripts/init-db.ts",
     "clean": "rm -rf dist",
     "rebuild": "bun run clean && bun run build"
   },
@@ -29,7 +30,6 @@
   "dependencies": {
     "@hono/node-server": "^1.19.9",
     "@hono/trpc-server": "^0.4.2",
-    "@town-sandbox/api-types": "workspace:*",
     "@trpc/server": "^11.10.0",
     "bcryptjs": "^2.4.3",
     "drizzle-kit": "^0.31.9",

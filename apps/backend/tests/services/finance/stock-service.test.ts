@@ -41,6 +41,11 @@ describe('StockService', () => {
   });
 
   describe('getStocks', () => {
+    test('can run without a background timer', () => {
+      const service = new StockService({ startBackgroundUpdates: false });
+      expect(service.hasBackgroundTimer()).toBe(false);
+    });
+
     test('should return stocks with required properties', async () => {
       const stocks = await stockService.getStocks();
       const stock = stocks[0];

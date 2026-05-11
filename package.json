@@ -11,8 +11,10 @@
   ],
   "scripts": {
     "build": "bun run --filter '*' build",
+    "build:api-types": "cd packages/api-types && bun run build",
     "build:backend": "cd apps/backend && bun run build",
     "build:frontend": "cd apps/frontend && bun run build",
+    "db:init": "cd apps/backend && bun run db:init",
     "start": "cd apps/backend && bun run start",
     "dev": "cd apps/backend && bun run dev",
     "dev:frontend": "cd apps/frontend && bun run dev",
@@ -35,11 +37,16 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "@types/node": "^20.11.0",
     "@typescript-eslint/eslint-plugin": "^8.56.0",
     "@typescript-eslint/parser": "^8.56.0",
     "eslint": "^10.0.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.0.1",
     "prettier": "^3.8.1"
+  },
+  "dependencies": {
+    "@town-sandbox/api-types": "workspace:*",
+    "hono": "^4.12.0"
   }
 }

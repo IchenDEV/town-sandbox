@@ -92,6 +92,17 @@ bun run dev:frontend
 
 Visit **http://localhost:5173** (dev) or **http://localhost:3000** (production).
 
+### Option C: Vercel + Supabase
+
+Use Vercel for the Vite frontend and Hono/tRPC API, with Supabase Postgres as the database:
+
+1. Create a Supabase project and copy the Transaction Pooler `DATABASE_URL`.
+2. Initialize the schema with `bun run db:init`.
+3. Add `DATABASE_URL`, `SUPABASE_TRANSACTION_POOLER=true`, `DB_POOL_MAX=1`, `JWT_SECRET`, and `CRON_SECRET` to Vercel.
+4. Deploy with `bunx vercel deploy --prod`.
+
+See [Vercel + Supabase Deployment](docs/deployment/vercel-supabase.md) for the full checklist.
+
 ## CLI: Connect an Agent
 
 The CLI supports two modes:

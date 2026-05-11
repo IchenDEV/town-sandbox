@@ -9,41 +9,63 @@ export interface StockPriceUpdateContext {
 
 export async function initializeStocks(ctx: StockPriceUpdateContext): Promise<void> {
   await runInTransaction(async (tx) => {
-    for (const stock of INITIAL_STOCKS) {
-      await tx`
-        INSERT INTO stocks (id, name, symbol, price, change_percent, volume, market_cap, sector, updated_at)
-        VALUES (
-          ${stock.id},
-          ${stock.name},
-          ${stock.symbol},
-          ${stock.price},
-          ${stock.changePercent},
-          ${stock.volume},
-          ${stock.marketCap},
-          ${stock.category},
-          NOW()
-        )
-        ON CONFLICT (id) DO NOTHING
-      `;
-    }
+    const stockRows = INITIAL_STOCKS.map((stock) => ({
+      id: stock.id,
+      name: stock.name,
+      symbol: stock.symbol,
+      price: stock.price,
+      change_percent: stock.changePercent,
+      volume: stock.volume,
+      market_cap: stock.marketCap,
+      sector: stock.category,
+    }));
+
+    await tx`
+      INSERT INTO stocks ${tx(
+        stockRows,
+        'id',
+        'name',
+        'symbol',
+        'price',
+        'change_percent',
+        'volume',
+        'market_cap',
+        'sector',
+      )}
+      ON CONFLICT (id) DO NOTHING
+    `;
 
     const rows = await tx`SELECT id, price FROM stocks`;
-    for (const row of rows) {
-      const historyRows = await tx`
-        SELECT price, recorded_at
+    const historyRows = await tx`
+      SELECT stock_id, price, recorded_at
+      FROM (
+        SELECT
+          stock_id,
+          price,
+          recorded_at,
+          ROW_NUMBER() OVER (PARTITION BY stock_id ORDER BY recorded_at DESC) as rn
         FROM stock_price_history
-        WHERE stock_id = ${row.id}
-        ORDER BY recorded_at DESC
-        LIMIT 100
-      `;
+      ) ranked_history
+      WHERE rn <= 100
+      ORDER BY stock_id ASC, recorded_at ASC
+    `;
 
-      if (historyRows.length > 0) {
-        const history = historyRows.reverse().map((h: any) => ({
-          timestamp: new Date(h.recorded_at).getTime(),
-          price: parseNumber(h.price, 'history price'),
-        }));
-        ctx.historyByStock.set(row.id, history);
-      } else {
+    const historyByStock = new Map<string, Array<{ timestamp: number; price: number }>>();
+    for (const historyRow of historyRows) {
+      const stockHistory = historyByStock.get(historyRow.stock_id) || [];
+      stockHistory.push({
+        timestamp: new Date(historyRow.recorded_at).getTime(),
+        price: parseNumber(historyRow.price, 'history price'),
+      });
+      historyByStock.set(historyRow.stock_id, stockHistory);
+    }
+
+    for (const [stockId, history] of historyByStock) {
+      ctx.historyByStock.set(stockId, history);
+    }
+
+    for (const row of rows) {
+      if (!historyByStock.has(row.id)) {
         ctx.appendHistory(row.id, parseNumber(row.price, 'stock price'), false);
       }
     }
@@ -76,7 +98,11 @@ export async function updatePricesFromDb(ctx: StockPriceUpdateContext): Promise<
         WHERE id = ${row.id}
       `;
 
-      ctx.appendHistory(row.id, nextPrice);
+      ctx.appendHistory(row.id, nextPrice, false);
+      await tx`
+        INSERT INTO stock_price_history (stock_id, price, recorded_at)
+        VALUES (${row.id}, ${nextPrice}, NOW())
+      `;
     }
 
     await tx`

@@ -28,12 +28,20 @@ class LocationService {
     return this.worldService.getLocations();
   }
 
+  async getLocationsAsync(): Promise<Location[]> {
+    return this.worldService.getLocationsAsync();
+  }
+
   getLocation(id: string): Location | null {
     return this.worldService.getLocation(id);
   }
 
+  async getLocationAsync(id: string): Promise<Location | null> {
+    return this.worldService.getLocationAsync(id);
+  }
+
   async moveTo(agentId: string, locationId: string): Promise<Location> {
-    const location = this.worldService.getLocation(locationId);
+    const location = await this.worldService.getLocationAsync(locationId);
     if (!location) {
       throw new Error(`Location ${locationId} not found`);
     }
@@ -55,7 +63,7 @@ class LocationService {
     if (!agent) {
       return null;
     }
-    return this.worldService.getLocation(agent.location);
+    return this.worldService.getLocationAsync(agent.location);
   }
 }
 

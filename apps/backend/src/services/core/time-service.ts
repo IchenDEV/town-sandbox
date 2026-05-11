@@ -32,6 +32,12 @@ class TimeService {
 
     this.timeInterval = setInterval(() => this.updateTime(), intervalMs);
     this.weatherInterval = setInterval(() => this.updateWeather(), intervalMs * 300);
+    if (typeof this.timeInterval === 'object' && 'unref' in this.timeInterval) {
+      this.timeInterval.unref();
+    }
+    if (typeof this.weatherInterval === 'object' && 'unref' in this.weatherInterval) {
+      this.weatherInterval.unref();
+    }
 
     logger.info('TimeService started');
   }
@@ -49,6 +55,10 @@ class TimeService {
   }
 
   private updateTime(): void {
+    this.syncTimeFromClock(true);
+  }
+
+  private syncTimeFromClock(notifyListeners: boolean): void {
     const oldTime = { ...this.worldTime };
     this.worldTime = calculateWorldTime(Date.now());
 
@@ -61,7 +71,9 @@ class TimeService {
       updateWeatherForSeason(this.weather, this.worldTime.season);
     }
 
-    this.listeners.forEach(listener => listener(this.worldTime));
+    if (notifyListeners) {
+      this.listeners.forEach(listener => listener(this.worldTime));
+    }
   }
 
   private updateWeather(): void {
@@ -76,15 +88,17 @@ class TimeService {
   }
 
   getWorldTime(): WorldTime {
+    this.syncTimeFromClock(false);
     return { ...this.worldTime };
   }
 
   getWeather(): Weather {
+    this.syncTimeFromClock(false);
     return { ...this.weather };
   }
 
   getTimeString(): string {
-    const { hour, minute, isDaytime, season } = this.worldTime;
+    const { hour, minute, isDaytime, season } = this.getWorldTime();
     const period = isDaytime ? '白天' : '夜晚';
     const seasonNames = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
     return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')} (${period}, ${seasonNames[season]}季)`;
@@ -122,12 +136,12 @@ class TimeService {
 
   isLocationOpen(openHours?: { start: number; end: number }): boolean {
     if (!openHours) return true;
-    const currentHour = this.worldTime.hour;
+    const currentHour = this.getWorldTime().hour;
     return currentHour >= openHours.start && currentHour < openHours.end;
   }
 
   getTimePeriod(): string {
-    return getTimePeriod(this.worldTime.hour);
+    return getTimePeriod(this.getWorldTime().hour);
   }
 }
 

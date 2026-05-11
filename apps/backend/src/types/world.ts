@@ -11,6 +11,9 @@ export interface Location {
   name: string;
   description: string;
   type: LocationType;
+  x?: number;
+  y?: number;
+  connectedLocations?: string[];
   vibeTags?: string[];
   typicalVisitors?: string[];
   highlights?: string[];

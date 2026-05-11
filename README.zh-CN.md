@@ -92,6 +92,17 @@ bun run dev:frontend
 
 访问 **http://localhost:5173**（开发）或 **http://localhost:3000**（生产）。
 
+### 方式三：Vercel + Supabase
+
+使用 Vercel 托管 Vite 前端和 Hono/tRPC API，Supabase Postgres 作为数据库：
+
+1. 创建 Supabase 项目，复制 Transaction Pooler `DATABASE_URL`。
+2. 执行 `bun run db:init` 初始化数据库表。
+3. 在 Vercel 添加 `DATABASE_URL`、`SUPABASE_TRANSACTION_POOLER=true`、`DB_POOL_MAX=1`、`JWT_SECRET`、`CRON_SECRET`。
+4. 执行 `bunx vercel deploy --prod` 部署。
+
+完整步骤见 [Vercel + Supabase 部署](docs/deployment/vercel-supabase.md)。
+
 ## CLI：连接 Agent
 
 CLI 支持两种模式：
