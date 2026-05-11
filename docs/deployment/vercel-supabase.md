@@ -54,6 +54,7 @@ CORS_ORIGINS=https://<your-project>.vercel.app
 - 安装命令：`bun install --frozen-lockfile`
 - 构建命令：`bun run build:api-types && bun run build:frontend`
 - 静态产物：`apps/dist/client`
+- 函数区域：`sin1`，贴近新加坡 Supabase pooler；如果 Supabase 项目选了其他区域，请同步调整 `vercel.json` 的 `regions`
 - `/trpc/*` 和 `/api/*` 由 Hono API 处理
 - 其他路径返回前端 `index.html`
 

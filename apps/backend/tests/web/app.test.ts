@@ -42,6 +42,23 @@ describe('Hono app', () => {
     expect(await response.text()).toContain('time');
   });
 
+  test('schedules request-triggered ticks after tRPC requests', async () => {
+    let scheduled = 0;
+    const app = createWebApp({
+      ...testOptions,
+      requestTriggeredTicks: true,
+      scheduleBackgroundTask: (task) => {
+        scheduled++;
+        void task;
+      },
+    });
+
+    const response = await app.request('/trpc/world.getTime');
+
+    expect(response.status).toBe(200);
+    expect(scheduled).toBe(1);
+  });
+
   test('rejects cron tick requests without CRON_SECRET auth', async () => {
     process.env.CRON_SECRET = 'test-secret';
     const app = createWebApp(testOptions);
