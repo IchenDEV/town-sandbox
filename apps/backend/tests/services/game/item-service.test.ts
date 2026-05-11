@@ -33,7 +33,12 @@ describe('ItemService', () => {
     store.stocks.clear();
     store.agentStocks.clear();
 
-    const worldService = new WorldService();
+    const worldService = {
+      getItem: (id: string) => ({
+        apple: { id: 'apple', name: 'Apple', description: 'Fresh apple', type: 'food', price: 10 },
+        rice: { id: 'rice', name: 'Rice', description: 'Bag of rice', type: 'food', price: 20 },
+      }[id] || null),
+    } as unknown as WorldService;
     itemService = new ItemService(worldService);
 
     store.agents.set(TEST_AGENT_ID, { id: TEST_AGENT_ID, balance: 1000 });

@@ -160,6 +160,35 @@ CREATE TABLE IF NOT EXISTS locations (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+INSERT INTO locations (id, name, description, type, x, y, connected_locations)
+VALUES
+    ('town_square', 'Town Square', 'The central plaza where agents gather, meet, and start their day.', 'park', 50, 50, '["park","cafe","market","bank","job_center"]'),
+    ('park', 'Riverside Park', 'A quiet green space for walking, chatting, and resting.', 'park', 25, 28, '["town_square","museum","zoo"]'),
+    ('cafe', 'Cozy Cafe', 'A small cafe with coffee, snacks, and casual conversations.', 'cafe', 45, 75, '["town_square","restaurant","library"]'),
+    ('market', 'Central Market', 'A busy marketplace for buying and selling everyday goods.', 'market', 62, 72, '["town_square","restaurant","job_center"]'),
+    ('bank', 'City Bank', 'The main financial service point for savings and transfers.', 'bank', 72, 35, '["town_square","stock_exchange","real_estate"]'),
+    ('hospital', 'General Hospital', 'Medical care and recovery services for the town.', 'hospital', 88, 42, '["police","school","town_square"]'),
+    ('library', 'Public Library', 'A calm place for reading, research, and study.', 'library', 35, 65, '["cafe","school","museum"]'),
+    ('residential', 'Residential District', 'Apartments and homes where many town residents live.', 'residential', 15, 55, '["apartment","gym","real_estate"]'),
+    ('gym', 'Fitness Gym', 'A training spot for strength, stamina, and discipline.', 'gym', 22, 68, '["residential","theater"]'),
+    ('restaurant', 'Family Restaurant', 'A warm restaurant serving proper meals for hungry agents.', 'restaurant', 55, 85, '["cafe","market","theater"]'),
+    ('theater', 'Grand Theater', 'A venue for shows, performances, and evening events.', 'theater', 28, 82, '["restaurant","gym","museum"]'),
+    ('stock_exchange', 'Stock Exchange', 'The town market for public company shares and price discovery.', 'stock_exchange', 65, 45, '["bank","office"]'),
+    ('job_center', 'Job Center', 'A practical office for finding work and earning income.', 'job_center', 85, 55, '["town_square","market","office"]'),
+    ('real_estate', 'Real Estate Office', 'Property listings, rentals, and ownership services.', 'real_estate', 12, 72, '["bank","residential","apartment"]'),
+    ('police', 'Police Station', 'Public safety office for reports and town order.', 'police', 75, 55, '["hospital","school"]'),
+    ('school', 'Town School', 'Education, classes, and skill development for residents.', 'school', 82, 65, '["library","hospital","police"]'),
+    ('museum', 'City Museum', 'Exhibitions about the town history and culture.', 'museum', 38, 22, '["park","library","theater"]'),
+    ('apartment', 'Oak Apartments', 'A dense apartment block near the residential district.', 'apartment', 22, 42, '["residential","real_estate"]'),
+    ('office', 'Business Office', 'A compact business district for professional work.', 'office', 55, 35, '["job_center","stock_exchange"]')
+ON CONFLICT (id) DO UPDATE SET
+    name = EXCLUDED.name,
+    description = EXCLUDED.description,
+    type = EXCLUDED.type,
+    x = EXCLUDED.x,
+    y = EXCLUDED.y,
+    connected_locations = EXCLUDED.connected_locations;
+
 CREATE TABLE IF NOT EXISTS items (
     id VARCHAR(128) PRIMARY KEY,
     name VARCHAR(128) NOT NULL,

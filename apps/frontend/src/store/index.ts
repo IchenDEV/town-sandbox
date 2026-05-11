@@ -3,6 +3,23 @@ import type { Agent, ActivityLog, WorldTime, Weather, Location, Message, WorldEv
 import type { CentralBankInfo, GovernmentInfo } from '../services/api';
 import { fetchAllData, fetchAgents, fetchAllAgents, fetchActivity, fetchMessages, fetchTimeWeather, fetchCentralBank, fetchGovernment } from '../services/api';
 
+const INITIAL_LOAD_TIMEOUT_MS = 15_000;
+
+async function withTimeout<T>(operation: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(new Error(`${label} timed out`));
+    }, timeoutMs);
+  });
+
+  try {
+    return await Promise.race([operation, timeout]);
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+}
+
 interface WorldState {
   // State
   locations: Location[];
@@ -46,19 +63,13 @@ export const useWorldStore = create<WorldState>((set, get) => ({
   // Actions
   loadAllData: async () => {
     try {
-      const [allData, agentsData, allAgentsData] = await Promise.all([
-        fetchAllData(),
-        fetchAgents(),
-        fetchAllAgents()
-      ]);
+      const allData = await withTimeout(fetchAllData(), INITIAL_LOAD_TIMEOUT_MS, 'Initial world load');
 
       set({
         locations: allData.locations,
         worldTime: allData.worldTime,
         weather: allData.weather,
         events: allData.events || [],
-        agents: agentsData,
-        allAgents: allAgentsData,
         error: null
       });
     } catch (e) {
@@ -107,11 +118,11 @@ export const useWorldStore = create<WorldState>((set, get) => ({
 
   refreshData: async () => {
     try {
-      const [agentsData, allAgentsData] = await Promise.all([
-        fetchAgents(),
-        fetchAllAgents()
-      ]);
-      set({ agents: agentsData, allAgents: allAgentsData });
+      const agentsData = await fetchAgents();
+      set({ agents: agentsData });
+
+      const allAgentsData = await fetchAllAgents();
+      set({ allAgents: allAgentsData });
     } catch (e) {
       console.error('Failed to refresh agents:', e);
     }
@@ -122,36 +133,44 @@ export const useWorldStore = create<WorldState>((set, get) => ({
 
     const init = async () => {
       set({ loading: true });
-      await Promise.all([
-        loadAllData(),
-        loadEconomy()
-      ]);
+      try {
+        await loadAllData();
+      } finally {
+        set({ loading: false });
+      }
+
+      await refreshData();
+      await loadEconomy();
       await loadActivity();
       await loadMessages();
-      set({ loading: false });
     };
 
     init();
 
     // Refresh agents and time every 5 seconds, pause when tab hidden
     let polling = true;
+    let pollStep = 0;
     const interval = setInterval(() => {
       if (!polling) return;
-      refreshData();
-      loadTimeWeather();
-      loadEconomy();
-      loadActivity();
-      loadMessages();
+
+      const step = pollStep++ % 5;
+      if (step === 0) void refreshData();
+      if (step === 1) void loadTimeWeather();
+      if (step === 2) void loadEconomy();
+      if (step === 3) void loadActivity();
+      if (step === 4) void loadMessages();
     }, 5000);
 
     const onVisibility = () => {
       polling = document.visibilityState === 'visible';
       if (polling) {
         // Refresh immediately when tab becomes visible again
-        refreshData();
-        loadEconomy();
-        loadActivity();
-        loadMessages();
+        void (async () => {
+          await refreshData();
+          await loadEconomy();
+          await loadActivity();
+          await loadMessages();
+        })();
       }
     };
     document.addEventListener('visibilitychange', onVisibility);

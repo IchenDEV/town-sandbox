@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeEach } from 'bun:test';
 
-import { eventService } from '../../../src/services/game/event-service';
+import { eventService, EventService } from '../../../src/services/game/event-service';
 import { WorldEvent, EventType } from '../../../src/types';
 
 describe('EventService', () => {
@@ -9,6 +9,11 @@ describe('EventService', () => {
   });
 
   describe('getEvent', () => {
+    test('can run without a background timer', () => {
+      const service = new EventService(undefined, undefined, undefined, { startBackgroundLoop: false });
+      expect(service.hasBackgroundTimer()).toBe(false);
+    });
+
     test('should return null for non-existent event', () => {
       const event = eventService.getEvent('non-existent-id');
       expect(event).toBeNull();

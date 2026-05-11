@@ -19,8 +19,11 @@ export class AgentSkillsService {
     agent.skills.experience += expGained;
 
     // 升级检查
-    while (agent.skills.experience >= agent.skills.level * LEVEL_UP_THRESHOLD) {
-      agent.skills.level = Math.min(2.0, agent.skills.level + 0.1);
+    while (
+      agent.skills.level < 2.0 &&
+      agent.skills.experience >= agent.skills.level * LEVEL_UP_THRESHOLD
+    ) {
+      agent.skills.level = Math.min(2.0, Number((agent.skills.level + 0.1).toFixed(1)));
     }
   }
 

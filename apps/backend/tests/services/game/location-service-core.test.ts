@@ -1,9 +1,23 @@
 import { describe, test, expect, beforeEach } from 'bun:test';
 import { LocationService } from '../../../src/services/game/location-service';
 import { WorldService } from '../../../src/services/core/world-service';
-import type { Agent } from '../../../src/types';
+import type { Agent, Location } from '../../../src/types';
 
 const TEST_AGENT_ID = 'location-test-agent';
+const TEST_LOCATIONS: Location[] = [
+  {
+    id: 'town_square',
+    name: 'Town Square',
+    description: 'Central test location',
+    type: 'park',
+  },
+  {
+    id: 'market',
+    name: 'Market',
+    description: 'Market test location',
+    type: 'market',
+  },
+];
 
 function createAgentModel() {
   const store = new Map<string, Agent>();
@@ -27,6 +41,9 @@ describe('LocationService', () => {
 
   beforeEach(() => {
     const worldService = new WorldService();
+    worldService.getLocations = () => TEST_LOCATIONS;
+    worldService.getLocation = (id: string) => TEST_LOCATIONS.find((location) => location.id === id) || null;
+
     const { store, agentModel } = createAgentModel();
     agentStore = store;
     locationService = new LocationService({ worldService, agentModel });

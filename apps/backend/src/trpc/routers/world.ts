@@ -5,22 +5,23 @@ import { timeService } from '../../services/core/time-service';
 import { activityLogService } from '../../services/observability/activity-log-service';
 import { stockService } from '../../services/finance/stock-service';
 import { eventService } from '../../services/game/event-service';
+import config from '../../config';
 
 export const worldRouter = router({
   getAll: publicProcedure.query(async () => {
-    const world = worldService.getWorldState();
+    const world = await worldService.getWorldStateAsync();
     return {
       locations: world.locations,
       items: world.items,
       worldTime: timeService.getWorldTime(),
       weather: timeService.getWeather(),
-      stocks: await stockService.getStocks(),
+      stocks: config.isVercel ? [] : await stockService.getStocks(),
       events: eventService.getActiveEvents(),
     };
   }),
 
   getWorld: publicProcedure.query(() => {
-    return worldService.getWorldState();
+    return worldService.getWorldStateAsync();
   }),
 
   getTime: publicProcedure.query(() => {
@@ -36,8 +37,8 @@ export const worldRouter = router({
       return activityLogService.getRecentLogs(input.count, input.fromDb);
     }),
 
-  getLocations: publicProcedure.query(() => {
-    return worldService.getWorldState().locations;
+  getLocations: publicProcedure.query(async () => {
+    return (await worldService.getWorldStateAsync()).locations;
   }),
 
   getItems: publicProcedure.query(() => {

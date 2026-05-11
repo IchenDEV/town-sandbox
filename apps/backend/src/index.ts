@@ -9,7 +9,7 @@ import { virtualAgentManager } from './services/agent/virtual-agent-manager';
 import { activityLogService } from './services/observability/activity-log-service';
 import { economyController } from './services/economy/economy-controller';
 import config from './config';
-import './web/server'; // Start HTTP server
+import { startWebServer } from './web/server';
 
 virtualAgentManager.onLifecycle((agent, event) => {
   const action = event === 'online' ? 'came online' : 'went offline';
@@ -32,6 +32,11 @@ timeService.start(config.timeSpeed);
 
 // Start economy system (60 second cycle)
 economyController.start(60000);
+
+startWebServer().catch((error) => {
+  logger.error('Failed to start HTTP server:', error);
+  process.exit(1);
+});
 
 // Log startup info
 logger.info('='.repeat(50));

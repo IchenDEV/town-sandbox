@@ -11,6 +11,8 @@ const TEST_AGENT_FILE_2 = path.join(__dirname, '..', '..', '..', 'data', 'agents
 const MESSAGES_FILE = path.join(__dirname, '..', '..', '..', 'data', 'messages.json');
 
 const createTestAgent = (id: string, filePath: string, balance: number = 1000) => {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+
   const agent = {
     id,
     name: 'Comm Test Agent',

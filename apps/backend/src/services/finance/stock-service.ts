@@ -1,26 +1,39 @@
 import { Stock } from '../../types';
 import { logger } from '../../utils/logger';
+import config from '../../config';
 import { runInTransaction } from '../database';
-import { INITIAL_STOCKS, createToStock } from './stock-helpers';
+import { INITIAL_STOCKS, createToStock, type StockRow } from './stock-helpers';
 import * as stockQueries from './stock-queries';
 import * as stockMutations from './stock-mutations';
 import * as stockPriceUpdate from './stock-price-update';
 
+export interface StockServiceOptions {
+  startBackgroundUpdates?: boolean;
+}
+
 class StockService {
   private updateInterval: NodeJS.Timeout | null = null;
   private readonly historyByStock = new Map<string, Array<{ timestamp: number; price: number }>>();
-  private readonly ready: Promise<void>;
+  private ready: Promise<void> | null = null;
   private updating = false;
-  private toStock: (row: any) => Stock;
+  private toStock: (row: StockRow) => Stock;
 
-  constructor() {
+  constructor(options: StockServiceOptions = {}) {
     this.toStock = createToStock(this.historyByStock, this.appendHistory.bind(this));
-    this.ready = stockPriceUpdate.initializeStocks(this.getPriceUpdateContext());
-    this.startPriceUpdate();
+    if (options.startBackgroundUpdates ?? !config.isVercel) {
+      this.startPriceUpdate();
+    }
     logger.info(`StockService initialized with ${INITIAL_STOCKS.length} stocks`);
   }
 
   private async ensureReady(): Promise<void> {
+    if (!this.ready) {
+      this.ready = config.isVercel
+        ? Promise.resolve()
+        : stockPriceUpdate.initializeStocks(this.getPriceUpdateContext()).catch((error) => {
+          logger.warn('Failed to initialize stocks:', error);
+        });
+    }
     await this.ready;
   }
 
@@ -52,9 +65,13 @@ class StockService {
   }
 
   private startPriceUpdate(): void {
+    if (this.updateInterval) return;
     this.updateInterval = setInterval(() => {
       void this.updatePricesFromDb();
     }, 30000);
+    if (typeof this.updateInterval === 'object' && 'unref' in this.updateInterval) {
+      this.updateInterval.unref();
+    }
   }
 
   stop(): void {
@@ -62,6 +79,14 @@ class StockService {
       clearInterval(this.updateInterval);
       this.updateInterval = null;
     }
+  }
+
+  hasBackgroundTimer(): boolean {
+    return this.updateInterval !== null;
+  }
+
+  async tick(): Promise<void> {
+    await this.updatePricesFromDb();
   }
 
   private async updatePricesFromDb(): Promise<void> {

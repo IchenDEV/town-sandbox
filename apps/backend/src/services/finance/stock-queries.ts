@@ -1,5 +1,7 @@
 import { Stock, StockPortfolio } from '../../types';
+import { logger } from '../../utils/logger';
 import { runInTransaction, getAgentStocks as dbGetAgentStocks } from '../database';
+import { INITIAL_STOCKS } from './stock-helpers';
 
 export interface StockQueryContext {
   ensureReady: () => Promise<void>;
@@ -9,28 +11,40 @@ export interface StockQueryContext {
 
 export async function getStocks(ctx: StockQueryContext): Promise<Stock[]> {
   await ctx.ensureReady();
-  const rows = await runInTransaction(async (tx) => tx`
-    SELECT id, name, symbol, price, change_percent, volume, market_cap, sector
-    FROM stocks
-    ORDER BY id ASC
-  `);
-  return rows.map((row: any) => ctx.toStock(row));
+  try {
+    const rows = await runInTransaction(async (tx) => tx`
+      SELECT id, name, symbol, price, change_percent, volume, market_cap, sector
+      FROM stocks
+      ORDER BY id ASC
+    `);
+    if (rows.length > 0) {
+      return rows.map((row: any) => ctx.toStock(row));
+    }
+  } catch (error) {
+    logger.warn('Failed to load stocks from database:', error);
+  }
+
+  return INITIAL_STOCKS.map((stock) => ({ ...stock, history: ctx.historyByStock.get(stock.id) || [] }));
 }
 
 export async function getStock(ctx: StockQueryContext, stockId: string): Promise<Stock | null> {
   await ctx.ensureReady();
-  const rows = await runInTransaction(async (tx) => tx`
-    SELECT id, name, symbol, price, change_percent, volume, market_cap, sector
-    FROM stocks
-    WHERE id = ${stockId}
-    LIMIT 1
-  `);
+  try {
+    const rows = await runInTransaction(async (tx) => tx`
+      SELECT id, name, symbol, price, change_percent, volume, market_cap, sector
+      FROM stocks
+      WHERE id = ${stockId}
+      LIMIT 1
+    `);
 
-  if (!rows.length) {
-    return null;
+    if (rows.length) {
+      return ctx.toStock(rows[0]);
+    }
+  } catch (error) {
+    logger.warn(`Failed to load stock ${stockId} from database:`, error);
   }
 
-  return ctx.toStock(rows[0]);
+  return INITIAL_STOCKS.find((stock) => stock.id === stockId) || null;
 }
 
 export async function getPortfolio(ctx: StockQueryContext, agentId: string): Promise<StockPortfolio> {
