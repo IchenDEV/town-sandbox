@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { trpcServer } from '@hono/trpc-server';
+import { waitUntil } from '@vercel/functions';
 import type { ServerlessTickResult } from '../services/serverless-tick';
 import { logger } from '../utils/logger';
 import config from '../config';
@@ -10,10 +11,13 @@ type TrpcMiddlewareOptions = Parameters<typeof trpcServer>[0];
 type TrpcConfig = Pick<TrpcMiddlewareOptions, 'router'> & {
   createContext: NonNullable<TrpcMiddlewareOptions['createContext']>;
 };
+type BackgroundTaskScheduler = (task: Promise<unknown>) => void;
 
 interface CreateWebAppOptions {
   serveStaticFiles?: boolean;
   initialize?: () => Promise<void>;
+  requestTriggeredTicks?: boolean;
+  scheduleBackgroundTask?: BackgroundTaskScheduler;
   tickRunner?: {
     runDueTicks: (options?: { now?: number; force?: boolean }) => Promise<ServerlessTickResult>;
   };
@@ -69,9 +73,15 @@ function getDefaultTrpc() {
   };
 }
 
+function scheduleServerlessTask(task: Promise<unknown>) {
+  waitUntil(task);
+}
+
 export function createWebApp(options: CreateWebAppOptions = {}) {
   const app = new Hono();
   const initialize = options.initialize ?? initializeApp;
+  const requestTriggeredTicks = options.requestTriggeredTicks ?? config.isVercel;
+  const scheduleBackgroundTask = options.scheduleBackgroundTask ?? scheduleServerlessTask;
   const tickRunner = options.tickRunner ?? getDefaultTickRunner();
   const trpc = options.trpc ?? getDefaultTrpc();
 
@@ -100,10 +110,11 @@ export function createWebApp(options: CreateWebAppOptions = {}) {
       await next();
     } finally {
       activeTrpcRequests--;
-      if (config.isVercel && activeTrpcRequests === 0) {
-        void tickRunner.runDueTicks().catch((error) => {
+      if (requestTriggeredTicks && activeTrpcRequests === 0) {
+        const tickTask = tickRunner.runDueTicks().catch((error) => {
           logger.warn('[ServerlessTick] Background tick failed:', error);
         });
+        scheduleBackgroundTask(tickTask);
       }
     }
   });

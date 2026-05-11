@@ -3,6 +3,7 @@
   "installCommand": "bun install --frozen-lockfile",
   "buildCommand": "bun run build:api-types && bun run build:frontend",
   "outputDirectory": "apps/dist/client",
+  "regions": ["sin1"],
   "rewrites": [
     {
       "source": "/trpc/(.*)",
