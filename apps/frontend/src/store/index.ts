@@ -139,10 +139,10 @@ export const useWorldStore = create<WorldState>((set, get) => ({
         set({ loading: false });
       }
 
-      await refreshData();
-      await loadEconomy();
-      await loadActivity();
-      await loadMessages();
+      void refreshData();
+      void loadEconomy();
+      void loadActivity();
+      void loadMessages();
     };
 
     init();
@@ -165,12 +165,10 @@ export const useWorldStore = create<WorldState>((set, get) => ({
       polling = document.visibilityState === 'visible';
       if (polling) {
         // Refresh immediately when tab becomes visible again
-        void (async () => {
-          await refreshData();
-          await loadEconomy();
-          await loadActivity();
-          await loadMessages();
-        })();
+        void refreshData();
+        void loadEconomy();
+        void loadActivity();
+        void loadMessages();
       }
     };
     document.addEventListener('visibilitychange', onVisibility);

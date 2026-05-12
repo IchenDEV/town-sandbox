@@ -7,6 +7,7 @@ import {
   getAllMessages as dbGetAllMessages,
   getApiKey as dbGetApiKey,
 } from '../services/database';
+import { formatDbMessageRow } from '../services/social/message-formatting';
 import { LEGACY_AGENTS_DIR } from './shared';
 
 export function loadApiKeys(): ApiKeyData {
@@ -32,13 +33,9 @@ export async function findApiKey(key: string): Promise<ApiKey | null> {
 
 export async function loadMessages(): Promise<Message[]> {
   const dbMessages = await dbGetAllMessages(1000);
-  return dbMessages.map((row: any) => ({
-    id: row.id.toString(),
-    from: row.senderId,
-    to: row.receiverId,
-    content: row.content,
-    timestamp: new Date(row.createdAt).getTime(),
-  }));
+  return dbMessages
+    .map(formatDbMessageRow)
+    .filter((message): message is Message => Boolean(message));
 }
 
 export function loadMessagesSync(): Message[] {

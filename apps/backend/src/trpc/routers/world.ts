@@ -31,10 +31,11 @@ export const worldRouter = router({
   getActivity: publicProcedure
     .input(getActivityInput)
     .query(async ({ input }) => {
+      const fromDb = input.fromDb || config.isVercel;
       if (input.agent) {
-        return activityLogService.getAgentLogs(input.agent, input.count, input.fromDb);
+        return activityLogService.getAgentLogs(input.agent, input.count, fromDb);
       }
-      return activityLogService.getRecentLogs(input.count, input.fromDb);
+      return activityLogService.getRecentLogs(input.count, fromDb);
     }),
 
   getLocations: publicProcedure.query(async () => {
