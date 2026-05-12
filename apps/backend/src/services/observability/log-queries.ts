@@ -16,7 +16,7 @@ export async function loadLogsFromDatabase(
 ): Promise<ActivityLogEntry[]> {
   try {
     const dbLogs = await dbService.getRecentLogs(maxLogs);
-    const loadedLogs = dbLogs.map((row: any) => formatDbRowToEntry(row));
+    const loadedLogs = dbLogs.map(formatDbRowToEntry);
 
     const existingIds = new Set(existingLogs.map(l => l.id));
     const newLogs = loadedLogs.filter(l => !existingIds.has(l.id));
@@ -46,7 +46,7 @@ export async function getRecentLogsFromDb(
   count: number
 ): Promise<ActivityLogEntry[]> {
   const dbLogs = await dbService.getRecentLogs(count);
-  return dbLogs.map((row: any) => formatDbRowToEntry(row));
+  return dbLogs.map(formatDbRowToEntry);
 }
 
 export async function getAgentLogsFromDb(
@@ -55,7 +55,7 @@ export async function getAgentLogsFromDb(
   count: number
 ): Promise<ActivityLogEntry[]> {
   const dbLogs = await dbService.getAgentLogs(agentId, count);
-  return dbLogs.map((row: any) => formatDbRowToEntry(row));
+  return dbLogs.map(formatDbRowToEntry);
 }
 
 export function mergeLogs(

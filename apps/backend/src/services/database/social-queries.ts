@@ -45,9 +45,9 @@ export async function removeSocialRelation(agentId: string, targetAgentId: strin
 
 // Messages
 
-export async function saveMessage(senderId: string, receiverId: string, content: string): Promise<number> {
+export async function saveMessage(senderId: string, receiverId: string | null, content: string): Promise<number> {
   const result = await db.insert(schema.messages)
-    .values({ senderId, receiverId, content })
+    .values({ senderId, receiverId: receiverId || null, content })
     .returning({ id: schema.messages.id });
   return result[0].id;
 }
@@ -142,4 +142,3 @@ export async function rejectFriendRequest(requestId: number): Promise<void> {
     .set({ status: 'rejected', resolvedAt: new Date() })
     .where(eq(schema.friendRequests.id, requestId));
 }
-

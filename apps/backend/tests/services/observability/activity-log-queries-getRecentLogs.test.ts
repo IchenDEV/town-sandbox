@@ -114,6 +114,32 @@ describe('ActivityLogService - getRecentLogs', () => {
     expect(dbLog?.target).toBe('target');
   });
 
+  test('should convert drizzle camelCase database log format correctly', async () => {
+    activityLogService.enableDatabase();
+
+    mockGetRecentLogsFn.mockResolvedValue([
+      {
+        id: 2,
+        agentId: 'db_agent',
+        agentName: 'DBAgent',
+        action: 'db_action',
+        details: { details: 'detail', location: 'cafe', target: 'table' },
+        createdAt: new Date('2024-01-02T00:00:00Z'),
+      },
+    ]);
+
+    const logs = await activityLogService.getRecentLogs(10, true);
+
+    const dbLog = logs.find(l => l.id === 'db_2');
+    expect(dbLog).toBeDefined();
+    expect(dbLog?.timestamp).toBe(new Date('2024-01-02T00:00:00Z').getTime());
+    expect(dbLog?.agentId).toBe('db_agent');
+    expect(dbLog?.agentName).toBe('DBAgent');
+    expect(dbLog?.details).toBe('detail');
+    expect(dbLog?.location).toBe('cafe');
+    expect(dbLog?.target).toBe('table');
+  });
+
   test('should sort combined logs by timestamp descending', async () => {
     activityLogService.enableDatabase();
 

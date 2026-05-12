@@ -53,7 +53,7 @@ export async function fetchAllAgents(): Promise<Agent[]> {
 }
 
 export async function fetchActivity(count = 30): Promise<ActivityLog[]> {
-  return trpc.world.getActivity.query({ count }) as Promise<ActivityLog[]>;
+  return trpc.world.getActivity.query({ count, fromDb: true }) as Promise<ActivityLog[]>;
 }
 
 export async function fetchMessages(count = 50): Promise<Message[]> {

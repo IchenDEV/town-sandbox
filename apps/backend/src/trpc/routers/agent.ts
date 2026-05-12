@@ -1,8 +1,9 @@
 import { router, publicProcedure } from '../init';
 import { z } from 'zod';
 import { getMessagesInput, getAgentInventoryInput, getAgentStocksInput } from '@town-sandbox/api-types';
-import { getAllAgents, getAgentInventory } from '../../services/database';
+import { getAllAgents, getAgentInventory, getAllMessages } from '../../services/database';
 import { communicationService } from '../../services/social/communication-service';
+import { formatDbMessageRow } from '../../services/social/message-formatting';
 import { virtualAgentManager } from '../../services/agent/virtual-agent-manager';
 import { worldService } from '../../services/core/world-service';
 import { stockService } from '../../services/finance/stock-service';
@@ -34,9 +35,9 @@ export const agentRouter = router({
       location: a.location,
       balance: parseFloat(a.balance),
       level: a.level,
-      createdAt: a.created_at,
+      createdAt: a.createdAt || a.created_at,
       isOnline: onlineIds.has(a.id),
-      lastSeen: a.last_active || a.last_seen || null,
+      lastSeen: a.lastActive || a.lastSeen || a.last_active || a.last_seen || null,
     }));
     allAgentsCache = { data: result, expireAt: now + CACHE_TTL };
     return result;
@@ -65,7 +66,7 @@ export const agentRouter = router({
           balance: parseFloat(a.balance),
           level: a.level,
           isOnline: onlineIds.has(a.id),
-          lastSeen: a.last_active || a.last_seen || null,
+          lastSeen: a.lastActive || a.lastSeen || a.last_active || a.last_seen || null,
         }));
 
       return result;
@@ -74,7 +75,18 @@ export const agentRouter = router({
   getMessages: publicProcedure
     .input(getMessagesInput)
     .query(async ({ input }) => {
-      const messages = await communicationService.getAllMessagesAsync(input.count);
+      let messages: NonNullable<ReturnType<typeof formatDbMessageRow>>[] = [];
+      try {
+        messages = (await getAllMessages(input.count))
+          .map(formatDbMessageRow)
+          .filter((message): message is NonNullable<ReturnType<typeof formatDbMessageRow>> => Boolean(message));
+      } catch {
+        messages = await communicationService.getAllMessagesAsync(input.count);
+      }
+      if (messages.length === 0) {
+        messages = await communicationService.getAllMessagesAsync(input.count);
+      }
+
       const connectedAgents = virtualAgentManager.getConnectedAgents();
       const nameMap: Record<string, string> = {};
       connectedAgents.forEach((a: any) => { nameMap[a.id] = a.name; });

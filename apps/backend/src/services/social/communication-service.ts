@@ -2,6 +2,7 @@ import { Message } from '../../types';
 import { saveMessage as dbSaveMessage, getAllMessages as dbGetMessages } from '../database';
 import { logger } from '../../utils/logger';
 import { createBroadcastMessage, createPrivateMessage, addToMessageCache } from './broadcast-logic';
+import { formatDbMessageRow } from './message-formatting';
 
 class CommunicationService {
   private messageListeners: Map<string, (message: Message) => void> = new Map();
@@ -19,14 +20,8 @@ class CommunicationService {
       const dbMessages = await dbGetMessages(1000);
       if (dbMessages?.length > 0) {
         this.messages = dbMessages
-          .filter((row: any) => row.sender_id && row.content)
-          .map((row: any) => ({
-            id: row.id.toString(),
-            from: row.sender_id,
-            to: row.receiver_id || null,
-            content: row.content,
-            timestamp: new Date(row.created_at).getTime()
-          }));
+          .map(formatDbMessageRow)
+          .filter((message): message is Message => Boolean(message));
         if (this.messages.length > 0) {
           this.lastTimestamp = Math.max(...this.messages.map(m => m.timestamp));
         }
@@ -65,7 +60,7 @@ class CommunicationService {
     const message = createBroadcastMessage(agentId, content, this.nextTimestamp());
     addToMessageCache(this.messages, message, 1000);
 
-    dbSaveMessage(agentId, '', content).catch(err => logger.warn('Failed to save broadcast to database:', err));
+    dbSaveMessage(agentId, null, content).catch(err => logger.warn('Failed to save broadcast to database:', err));
     logger.info(`Broadcast from ${agentId}: ${content.substring(0, 50)}`);
     return message;
   }
